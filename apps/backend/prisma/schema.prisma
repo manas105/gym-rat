@@ -1,0 +1,872 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum UserStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+}
+
+enum MembershipAccountStatus {
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+enum GymRole {
+  OWNER
+  MANAGER
+  TRAINER
+}
+
+enum GymOperationalStatus {
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum SubscriptionTier {
+  BASIC
+  PRO
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+enum MachineStatus {
+  ACTIVE
+  MAINTENANCE
+  RETIRED
+}
+
+enum MuscleGroup {
+  CHEST
+  BACK
+  LEGS
+  SHOULDERS
+  ARMS
+  CORE
+  CARDIO
+  FULL_BODY
+}
+
+enum SessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+enum MemberMembershipStatus {
+  ACTIVE
+  FROZEN
+  EXPIRED
+  CANCELLED
+}
+
+enum FeeStatus {
+  PENDING
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum PaymentGateway {
+  MANUAL
+  RAZORPAY
+  STRIPE
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  CARD
+  NET_BANKING
+  BANK_TRANSFER
+}
+
+enum PaymentTransactionStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum RefundStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum AuditActorType {
+  USER
+  SYSTEM
+  WEBHOOK
+}
+
+// ==========================================
+// 1. IDENTITY & ACCESS
+// ==========================================
+
+model User {
+  id              String     @id @default(uuid(7))
+  email           String     // Case-insensitive unique WHERE deletedAt IS NULL (raw SQL)
+  passwordHash    String
+  name            String
+  phone           String?
+  avatarUrl       String?
+  isSuperAdmin    Boolean    @default(false)
+  status          UserStatus @default(PENDING_VERIFICATION)
+  emailVerifiedAt DateTime?
+  deletedAt       DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  gymMemberships       GymMembership[]
+  recordedPayments     Payment[]             @relation("PaymentRecordedBy")
+  updatedPayments      Payment[]             @relation("PaymentUpdatedBy")
+  processedRefunds     Refund[]              @relation("RefundProcessedBy")
+  processedSubRefunds  SubscriptionRefund[]  @relation("SubRefundProcessedBy")
+  createdPlanRevisions WorkoutPlanRevision[] @relation("RevisionCreatedBy")
+  sentInvitations      Invitation[]          @relation("InvitedBy")
+  auditLogs            AuditLog[]
+}
+
+model GymMembership {
+  id        String                  @id @default(uuid(7))
+  userId    String
+  gymId     String
+  // Single lifecycle state (no redundant deletedAt); partial unique WHERE status <> 'REVOKED'
+  status    MembershipAccountStatus @default(ACTIVE)
+  createdAt DateTime                @default(now())
+  updatedAt DateTime                @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  gym  Gym  @relation(fields: [gymId], references: [id], onDelete: Restrict)
+
+  roles              GymMembershipRole[]
+  trainerProfile     TrainerProfile?
+  trainerAssignments TrainerBranchAssignment[]
+  memberProfiles     MemberProfile[]
+
+  @@unique([id, gymId])
+  @@index([userId])
+  @@index([gymId, status])
+}
+
+model GymMembershipRole {
+  id           String   @id @default(uuid(7))
+  membershipId String
+  gymId        String
+  role         GymRole
+  // Used ONLY for branch-scoped MANAGER (CHECK in raw SQL); trainers use TrainerBranchAssignment
+  branchId     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  membership GymMembership @relation(fields: [membershipId, gymId], references: [id, gymId], onDelete: Cascade)
+  // Same-gym composite FK (branchId, gymId) enforced via raw SQL (MATCH SIMPLE)
+  branch     Branch?       @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@unique([membershipId, role, branchId]) // Plus partial index WHERE branchId IS NULL
+  @@index([branchId])
+  @@index([gymId, role])
+}
+
+model Invitation {
+  id          String    @id @default(uuid(7))
+  gymId       String
+  branchId    String?
+  email       String
+  role        GymRole
+  // App generates 32 random crypto bytes and stores SHA-256 hash here (never uuid7)
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  invitedById String
+  createdAt   DateTime  @default(now())
+
+  gym       Gym     @relation(fields: [gymId], references: [id], onDelete: Restrict)
+  // Same-gym composite FK (branchId, gymId) enforced via raw SQL (MATCH SIMPLE)
+  branch    Branch? @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  invitedBy User    @relation("InvitedBy", fields: [invitedById], references: [id], onDelete: Restrict)
+
+  @@index([gymId, email])
+  @@index([branchId])
+  @@index([expiresAt])
+}
+
+// ==========================================
+// 2. ORGANIZATION MANAGEMENT
+// ==========================================
+
+model Gym {
+  id                String               @id @default(uuid(7))
+  name              String
+  slug              String               // Unique WHERE deletedAt IS NULL (raw SQL)
+  logoUrl           String?
+  currency          String               @default("INR") // ISO 4217 checked in raw SQL
+  operationalStatus GymOperationalStatus @default(ACTIVE)
+  deletedAt         DateTime?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  memberships          GymMembership[]
+  branches             Branch[]
+  subscriptions        GymSubscription[]
+  subscriptionInvoices SubscriptionInvoice[]
+  exercises            Exercise[]
+  invitations          Invitation[]
+  invoiceCounters      InvoiceCounter[]
+  memberFees           MemberFee[]
+  auditLogs            AuditLog[]
+}
+
+model Branch {
+  id        String    @id @default(uuid(7))
+  gymId     String
+  name      String
+  address   String?
+  city      String?
+  phone     String?
+  timezone  String    @default("Asia/Kolkata")
+  capacity  Int?
+  isActive  Boolean   @default(true)
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  gym Gym @relation(fields: [gymId], references: [id], onDelete: Restrict)
+
+  roleScopes         GymMembershipRole[]
+  invitations        Invitation[]
+  trainerAssignments TrainerBranchAssignment[]
+  members            MemberProfile[]
+  machines           Machine[]
+  workoutPlans       WorkoutPlan[]
+  sessions           WorkoutSession[]
+  membershipPlans    MembershipPlan[]
+  memberFees         MemberFee[]
+
+  @@unique([id, gymId])
+  @@index([gymId])
+}
+
+// ==========================================
+// 3. STAFF & MEMBERS
+// ==========================================
+
+model TrainerProfile {
+  id              String   @id @default(uuid(7))
+  gymMembershipId String   @unique
+  gymId           String
+  specialization  String?
+  bio             String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  gymMembership GymMembership @relation(fields: [gymMembershipId, gymId], references: [id, gymId], onDelete: Restrict)
+
+  @@unique([gymMembershipId, gymId]) // Satisfies Prisma 1:1 composite FK validation
+  @@index([gymId])
+}
+
+model TrainerBranchAssignment {
+  id              String   @id @default(uuid(7))
+  gymMembershipId String
+  branchId        String
+  gymId           String
+  isActive        Boolean  @default(true)
+  assignedAt      DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Enforces membership and branch belong to same gym; trigger verifies TRAINER role + TrainerProfile
+  gymMembership GymMembership @relation(fields: [gymMembershipId, gymId], references: [id, gymId], onDelete: Restrict)
+  branch        Branch        @relation(fields: [branchId, gymId], references: [id, gymId], onDelete: Restrict)
+
+  assignedMembers MemberProfile[]
+  createdPlans    WorkoutPlan[]
+
+  @@unique([gymMembershipId, branchId])
+  @@unique([id, branchId])
+  @@index([gymMembershipId])
+  @@index([gymId])
+  @@index([branchId, isActive])
+}
+
+model MemberProfile {
+  id                          String    @id @default(uuid(7))
+  gymMembershipId             String
+  branchId                    String
+  gymId                       String
+  assignedTrainerAssignmentId String?
+  fitnessGoal                 String?
+  // Denormalized stats (WorkoutSession + Branch.timezone are source of truth)
+  currentStreak               Int       @default(0)
+  longestStreak               Int       @default(0)
+  lastWorkoutDate             DateTime? @db.Date
+  joinedAt                    DateTime  @default(now())
+  deletedAt                   DateTime?
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
+
+  gymMembership   GymMembership            @relation(fields: [gymMembershipId, gymId], references: [id, gymId], onDelete: Restrict)
+  branch          Branch                   @relation(fields: [branchId, gymId], references: [id, gymId], onDelete: Restrict)
+  // Same-branch composite FK + active assignment check via raw SQL
+  assignedTrainer TrainerBranchAssignment? @relation(fields: [assignedTrainerAssignmentId], references: [id], onDelete: Restrict)
+
+  workoutPlans WorkoutPlan[]
+  sessions     WorkoutSession[]
+  memberships  MemberMembership[]
+  fees         MemberFee[]
+
+  // Partial unique on (gymMembershipId, branchId) WHERE deletedAt IS NULL in raw SQL
+  @@unique([id, branchId])
+  @@index([gymMembershipId])
+  @@index([gymId])
+  @@index([branchId])
+  @@index([assignedTrainerAssignmentId])
+}
+
+// ==========================================
+// 4. EQUIPMENT MANAGEMENT
+// ==========================================
+
+model Machine {
+  id            String        @id @default(uuid(7))
+  branchId      String
+  gymId         String
+  name          String
+  muscleGroup   MuscleGroup
+  // Authoritative lifecycle state; IN_USE derived from open MachineUsage
+  status        MachineStatus @default(ACTIVE)
+  // App generates 32 random crypto bytes (never uuid7); rotatable
+  qrToken       String        @unique
+  guideVideoUrl String?
+  instructions  String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  branch Branch @relation(fields: [branchId, gymId], references: [id, gymId], onDelete: Restrict)
+
+  primaryForExercises     WorkoutExercise[]                   @relation("PrimaryMachine")
+  alternativeForExercises WorkoutExerciseAlternativeMachine[]
+  usageLogs               MachineUsage[]
+  maintenanceLogs         MachineMaintenance[]
+
+  @@unique([id, branchId])
+  @@unique([branchId, name])
+  @@index([branchId, status])
+  @@index([branchId, muscleGroup])
+}
+
+model MachineMaintenance {
+  id         String    @id @default(uuid(7))
+  machineId  String
+  branchId   String
+  issue      String
+  notes      String?
+  reportedAt DateTime  @default(now())
+  resolvedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  machine Machine @relation(fields: [machineId, branchId], references: [id, branchId], onDelete: Restrict)
+
+  @@index([machineId, resolvedAt])
+  @@index([reportedAt])
+}
+
+// ==========================================
+// 5. EXERCISE CATALOG & WORKOUT MANAGEMENT
+// ==========================================
+
+model Exercise {
+  id            String      @id @default(uuid(7))
+  gymId         String?     // NULL = global catalog; set = custom gym exercise
+  name          String
+  muscleGroup   MuscleGroup
+  description   String?
+  guideVideoUrl String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  gym              Gym?              @relation(fields: [gymId], references: [id], onDelete: Restrict)
+  workoutExercises WorkoutExercise[]
+  exerciseLogs     ExerciseLog[]
+
+  @@index([gymId, muscleGroup])
+}
+
+model WorkoutPlan {
+  id                  String    @id @default(uuid(7))
+  branchId            String
+  gymId               String
+  memberId            String?   // NULL when isTemplate = true
+  trainerAssignmentId String
+  name                String
+  description         String?
+  isTemplate          Boolean   @default(false)
+  isActive            Boolean   @default(true)
+  deletedAt           DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  branch            Branch                  @relation(fields: [branchId, gymId], references: [id, gymId], onDelete: Restrict)
+  // Same-branch composite FK (memberId, branchId) via raw SQL (MATCH SIMPLE)
+  member            MemberProfile?          @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  trainerAssignment TrainerBranchAssignment @relation(fields: [trainerAssignmentId, branchId], references: [id, branchId], onDelete: Restrict)
+
+  revisions WorkoutPlanRevision[]
+
+  @@unique([id, branchId, gymId])
+  @@index([memberId, isActive])
+  @@index([trainerAssignmentId, branchId])
+  @@index([branchId, isTemplate])
+}
+
+model WorkoutPlanRevision {
+  id            String   @id @default(uuid(7))
+  workoutPlanId String
+  branchId      String
+  gymId         String
+  version       Int
+  isPublished   Boolean  @default(false) // Draft by default; immutable once published (trigger)
+  createdById   String
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  workoutPlan WorkoutPlan      @relation(fields: [workoutPlanId, branchId, gymId], references: [id, branchId, gymId], onDelete: Restrict)
+  createdBy   User             @relation("RevisionCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  days        WorkoutDay[]
+  sessions    WorkoutSession[]
+
+  @@unique([workoutPlanId, version])
+  @@unique([id, branchId])
+  @@unique([id, branchId, gymId])
+  @@index([createdById])
+}
+
+model WorkoutDay {
+  id             String @id @default(uuid(7))
+  planRevisionId String
+  branchId       String
+  gymId          String
+  name           String
+  dayOrder       Int
+
+  // Cascade allows discarding unpublished draft revisions; ExerciseLog/Session Restrict protects history
+  planRevision WorkoutPlanRevision @relation(fields: [planRevisionId, branchId, gymId], references: [id, branchId, gymId], onDelete: Cascade)
+  exercises    WorkoutExercise[]
+  sessions     WorkoutSession[]
+
+  @@unique([planRevisionId, dayOrder])
+  @@unique([id, branchId, gymId])
+  @@unique([id, planRevisionId, branchId])
+}
+
+model WorkoutExercise {
+  id                    String  @id @default(uuid(7))
+  workoutDayId          String
+  branchId              String
+  gymId                 String
+  exerciseId            String
+  primaryMachineId      String?
+  sets                  Int
+  minReps               Int?    // Nullable for timed/cardio exercises
+  maxReps               Int?
+  targetDurationSeconds Int?
+  restSeconds           Int     @default(60)
+  order                 Int
+
+  workoutDay     WorkoutDay @relation(fields: [workoutDayId, branchId, gymId], references: [id, branchId, gymId], onDelete: Cascade)
+  exercise       Exercise   @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  // Same-branch composite FK (primaryMachineId, branchId) via raw SQL (MATCH SIMPLE)
+  primaryMachine Machine?   @relation("PrimaryMachine", fields: [primaryMachineId], references: [id], onDelete: Restrict)
+
+  alternatives WorkoutExerciseAlternativeMachine[]
+  logs         ExerciseLog[]
+
+  @@unique([workoutDayId, order])
+  @@unique([id, branchId])
+  @@unique([id, exerciseId, branchId])
+  @@index([primaryMachineId])
+  @@index([exerciseId])
+}
+
+model WorkoutExerciseAlternativeMachine {
+  id                String @id @default(uuid(7))
+  workoutExerciseId String
+  machineId         String
+  branchId          String
+  priority          Int    @default(1)
+
+  workoutExercise WorkoutExercise @relation(fields: [workoutExerciseId, branchId], references: [id, branchId], onDelete: Cascade)
+  machine         Machine         @relation(fields: [machineId, branchId], references: [id, branchId], onDelete: Restrict)
+
+  @@unique([workoutExerciseId, machineId])
+  @@index([machineId])
+}
+
+// ==========================================
+// 6. WORKOUT TRACKING
+// ==========================================
+
+model WorkoutSession {
+  id             String        @id @default(uuid(7))
+  memberId       String
+  branchId       String
+  gymId          String
+  planRevisionId String?
+  workoutDayId   String?
+  status         SessionStatus @default(IN_PROGRESS)
+  startedAt      DateTime      @default(now())
+  endedAt        DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  branch       Branch               @relation(fields: [branchId, gymId], references: [id, gymId], onDelete: Restrict)
+  member       MemberProfile        @relation(fields: [memberId, branchId], references: [id, branchId], onDelete: Restrict)
+  // Composite FKs (planRevisionId, branchId) & (workoutDayId, planRevisionId, branchId) via raw SQL
+  planRevision WorkoutPlanRevision? @relation(fields: [planRevisionId], references: [id], onDelete: Restrict)
+  workoutDay   WorkoutDay?          @relation(fields: [workoutDayId], references: [id], onDelete: Restrict)
+
+  machineUsages MachineUsage[]
+  exerciseLogs  ExerciseLog[]
+
+  @@unique([id, branchId])
+  @@unique([id, branchId, gymId])
+  @@index([branchId, status])
+  @@index([memberId, startedAt])
+  @@index([planRevisionId])
+  @@index([workoutDayId])
+}
+
+model MachineUsage {
+  id        String    @id @default(uuid(7))
+  sessionId String
+  machineId String
+  branchId  String
+  startedAt DateTime  @default(now())
+  endedAt   DateTime? // NULL = machine is currently IN_USE
+  createdAt DateTime  @default(now())
+
+  session WorkoutSession @relation(fields: [sessionId, branchId], references: [id, branchId], onDelete: Restrict)
+  machine Machine        @relation(fields: [machineId, branchId], references: [id, branchId], onDelete: Restrict)
+
+  @@index([machineId, endedAt])
+  @@index([branchId, endedAt])
+  @@index([sessionId, branchId])
+}
+
+model ExerciseLog {
+  id                   String   @id @default(uuid(7))
+  sessionId            String
+  workoutExerciseId    String?  // NULL for ad-hoc exercises
+  exerciseId           String
+  branchId             String
+  gymId                String   // Checked against Exercise.gymId via trigger
+  exerciseNameSnapshot String
+  machineNameSnapshot  String?
+  setNumber            Int
+  weightKg             Decimal? @db.Decimal(6, 2)
+  repsCompleted        Int?
+  durationSeconds      Int?
+  distanceMeters       Int?
+  loggedAt             DateTime @default(now())
+
+  session         WorkoutSession   @relation(fields: [sessionId, branchId, gymId], references: [id, branchId, gymId], onDelete: Restrict)
+  // Composite FK (workoutExerciseId, exerciseId, branchId) via raw SQL (MATCH SIMPLE)
+  workoutExercise WorkoutExercise? @relation(fields: [workoutExerciseId], references: [id], onDelete: Restrict)
+  exercise        Exercise         @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+
+  @@index([sessionId])
+  @@index([workoutExerciseId])
+  @@index([exerciseId])
+}
+
+// ==========================================
+// 7. MEMBER FINANCE (GYM <-> MEMBER)
+// ==========================================
+
+model InvoiceCounter {
+  id            String @id @default(uuid(7))
+  gymId         String
+  financialYear String // e.g., "2026-27"
+  lastNumber    Int    @default(0)
+
+  gym Gym @relation(fields: [gymId], references: [id], onDelete: Restrict)
+
+  @@unique([gymId, financialYear])
+}
+
+model MembershipPlan {
+  id           String   @id @default(uuid(7))
+  branchId     String
+  name         String
+  price        Decimal  @db.Decimal(12, 2) // Currency inherited from Gym.currency
+  durationDays Int
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  branch      Branch             @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  memberships MemberMembership[]
+
+  @@unique([id, branchId])
+  @@unique([branchId, name])
+  @@index([branchId, isActive])
+}
+
+model MemberMembership {
+  id          String                 @id @default(uuid(7))
+  memberId    String
+  planId      String
+  branchId    String
+  status      MemberMembershipStatus @default(ACTIVE)
+  startDate   DateTime               @db.Date // Inclusive
+  endDate     DateTime               @db.Date // Inclusive
+  cancelledAt DateTime?
+  autoRenew   Boolean                @default(false)
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+
+  member  MemberProfile      @relation(fields: [memberId, branchId], references: [id, branchId], onDelete: Restrict)
+  plan    MembershipPlan     @relation(fields: [planId, branchId], references: [id, branchId], onDelete: Restrict)
+  freezes MembershipFreeze[]
+  fees    MemberFee[]
+
+  @@unique([id, memberId, branchId])
+  @@index([memberId, status])
+  @@index([branchId, endDate])
+  @@index([planId, branchId])
+}
+
+model MembershipFreeze {
+  id                 String    @id @default(uuid(7))
+  memberMembershipId String
+  startedAt          DateTime  @db.Date
+  endedAt            DateTime? @db.Date
+  reason             String?
+  createdAt          DateTime  @default(now())
+
+  memberMembership MemberMembership @relation(fields: [memberMembershipId], references: [id], onDelete: Restrict)
+
+  @@index([memberMembershipId])
+}
+
+model MemberFee {
+  id                 String    @id @default(uuid(7))
+  gymId              String
+  invoiceNumber      String
+  memberMembershipId String
+  memberId           String
+  branchId           String
+  subtotal           Decimal   @db.Decimal(12, 2) // Currency inherited from Gym.currency
+  discountAmount     Decimal   @default(0) @db.Decimal(12, 2)
+  taxAmount          Decimal   @default(0) @db.Decimal(12, 2)
+  amountDue          Decimal   @db.Decimal(12, 2)
+  amountPaid         Decimal   @default(0) @db.Decimal(12, 2)
+  status             FeeStatus @default(PENDING)
+  dueDate            DateTime  @db.Date
+  paidAt             DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  gym              Gym              @relation(fields: [gymId], references: [id], onDelete: Restrict)
+  // Enforces branchId belongs to gymId
+  branch           Branch           @relation(fields: [branchId, gymId], references: [id, gymId], onDelete: Restrict)
+  memberMembership MemberMembership @relation(fields: [memberMembershipId, memberId, branchId], references: [id, memberId, branchId], onDelete: Restrict)
+  member           MemberProfile    @relation(fields: [memberId, branchId], references: [id, branchId], onDelete: Restrict)
+  payments         Payment[]
+
+  @@unique([gymId, invoiceNumber])
+  @@index([memberMembershipId])
+  @@index([memberId, createdAt])
+  @@index([branchId, status])
+  @@index([branchId, dueDate])
+}
+
+model Payment {
+  id                String                   @id @default(uuid(7))
+  memberFeeId       String
+  amount            Decimal                  @db.Decimal(12, 2)
+  gateway           PaymentGateway
+  method            PaymentMethod
+  providerPaymentId String?
+  idempotencyKey    String?                  @unique
+  status            PaymentTransactionStatus @default(PENDING)
+  recordedById      String?
+  updatedById       String?
+  succeededAt       DateTime?
+  paymentDate       DateTime                 @default(now())
+  notes             String?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+
+  memberFee  MemberFee @relation(fields: [memberFeeId], references: [id], onDelete: Restrict)
+  recordedBy User?     @relation("PaymentRecordedBy", fields: [recordedById], references: [id], onDelete: Restrict)
+  updatedBy  User?     @relation("PaymentUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  refunds    Refund[]
+
+  @@unique([gateway, providerPaymentId])
+  @@index([memberFeeId, paymentDate])
+  @@index([recordedById])
+  @@index([paymentDate])
+}
+
+model Refund {
+  id               String       @id @default(uuid(7))
+  paymentId        String
+  amount           Decimal      @db.Decimal(12, 2)
+  reason           String
+  providerRefundId String?      @unique
+  status           RefundStatus @default(PENDING)
+  processedById    String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  payment     Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  processedBy User?   @relation("RefundProcessedBy", fields: [processedById], references: [id], onDelete: Restrict)
+
+  @@index([paymentId])
+}
+
+// ==========================================
+// 8. SAAS FINANCE (PLATFORM <-> GYM)
+// ==========================================
+
+model SaasInvoiceCounter {
+  id            String @id @default(uuid(7))
+  financialYear String @unique // e.g., "2026-27"
+  lastNumber    Int    @default(0)
+}
+
+model GymSubscription {
+  id                     String             @id @default(uuid(7))
+  gymId                  String
+  tier                   SubscriptionTier   @default(BASIC)
+  status                 SubscriptionStatus @default(TRIALING)
+  price                  Decimal            @db.Decimal(12, 2)
+  currency               String             @default("INR")
+  maxBranches            Int                @default(1)
+  maxMembers             Int                @default(200)
+  billingGateway         PaymentGateway?
+  externalSubscriptionId String?            @unique
+  autoRenew              Boolean            @default(true)
+  startsAt               DateTime           @default(now())
+  endsAt                 DateTime
+  trialEndsAt            DateTime?
+  nextBillingAt          DateTime?
+  cancelAtPeriodEnd      Boolean            @default(false)
+  cancelledAt            DateTime?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  gym      Gym                   @relation(fields: [gymId], references: [id], onDelete: Restrict)
+  invoices SubscriptionInvoice[]
+
+  @@unique([id, gymId]) // Enforces SubscriptionInvoice.gymId matches subscription.gymId
+  @@index([gymId, status])
+}
+
+model SubscriptionInvoice {
+  id             String    @id @default(uuid(7))
+  gymId          String
+  subscriptionId String
+  invoiceNumber  String    @unique
+  subtotal       Decimal   @db.Decimal(12, 2)
+  taxAmount      Decimal   @default(0) @db.Decimal(12, 2)
+  amountDue      Decimal   @db.Decimal(12, 2)
+  amountPaid     Decimal   @default(0) @db.Decimal(12, 2)
+  currency       String    @default("INR")
+  status         FeeStatus @default(PENDING)
+  issuedAt       DateTime  @default(now())
+  dueDate        DateTime  @db.Date
+  paidAt         DateTime?
+  updatedAt      DateTime  @updatedAt
+
+  gym          Gym                   @relation(fields: [gymId], references: [id], onDelete: Restrict)
+  subscription GymSubscription       @relation(fields: [subscriptionId, gymId], references: [id, gymId], onDelete: Restrict)
+  payments     SubscriptionPayment[]
+
+  @@index([gymId, status])
+  @@index([subscriptionId, status])
+  @@index([dueDate])
+}
+
+model SubscriptionPayment {
+  id                String                   @id @default(uuid(7))
+  invoiceId         String
+  amount            Decimal                  @db.Decimal(12, 2)
+  gateway           PaymentGateway
+  method            PaymentMethod
+  providerPaymentId String?
+  idempotencyKey    String?                  @unique
+  status            PaymentTransactionStatus @default(PENDING)
+  paidAt            DateTime?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+
+  invoice SubscriptionInvoice  @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  refunds SubscriptionRefund[]
+
+  @@unique([gateway, providerPaymentId])
+  @@index([invoiceId])
+}
+
+model SubscriptionRefund {
+  id               String       @id @default(uuid(7))
+  paymentId        String
+  amount           Decimal      @db.Decimal(12, 2)
+  reason           String
+  providerRefundId String?      @unique
+  status           RefundStatus @default(PENDING)
+  processedById    String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  payment     SubscriptionPayment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  processedBy User?               @relation("SubRefundProcessedBy", fields: [processedById], references: [id], onDelete: Restrict)
+
+  @@index([paymentId])
+}
+
+// ==========================================
+// 9. AUDIT LOG
+// ==========================================
+
+model AuditLog {
+  id         String         @id @default(uuid(7))
+  gymId      String?
+  actorType  AuditActorType @default(USER)
+  actorId    String?        // Required when actorType = USER (CHECK in raw SQL)
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  createdAt  DateTime       @default(now())
+
+  gym   Gym?  @relation(fields: [gymId], references: [id], onDelete: Restrict)
+  actor User? @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([gymId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId])
+}
