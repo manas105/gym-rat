@@ -83,7 +83,9 @@ export const ModelName = {
   SubscriptionInvoice: 'SubscriptionInvoice',
   SubscriptionPayment: 'SubscriptionPayment',
   SubscriptionRefund: 'SubscriptionRefund',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  PersonalWorkoutSession: 'PersonalWorkoutSession',
+  PersonalExerciseLog: 'PersonalExerciseLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -112,6 +114,9 @@ export const UserScalarFieldEnum = {
   isSuperAdmin: 'isSuperAdmin',
   status: 'status',
   emailVerifiedAt: 'emailVerifiedAt',
+  currentStreak: 'currentStreak',
+  longestStreak: 'longestStreak',
+  lastWorkoutDate: 'lastWorkoutDate',
   deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -620,6 +625,34 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const PersonalWorkoutSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  status: 'status',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  notes: 'notes'
+} as const
+
+export type PersonalWorkoutSessionScalarFieldEnum = (typeof PersonalWorkoutSessionScalarFieldEnum)[keyof typeof PersonalWorkoutSessionScalarFieldEnum]
+
+
+export const PersonalExerciseLogScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  exerciseId: 'exerciseId',
+  exerciseNameSnapshot: 'exerciseNameSnapshot',
+  setNumber: 'setNumber',
+  weightKg: 'weightKg',
+  repsCompleted: 'repsCompleted',
+  durationSeconds: 'durationSeconds',
+  createdAt: 'createdAt'
+} as const
+
+export type PersonalExerciseLogScalarFieldEnum = (typeof PersonalExerciseLogScalarFieldEnum)[keyof typeof PersonalExerciseLogScalarFieldEnum]
 
 
 export const SortOrder = {

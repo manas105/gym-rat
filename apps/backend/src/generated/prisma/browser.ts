@@ -182,3 +182,13 @@ export type SubscriptionRefund = Prisma.SubscriptionRefundModel
  * 
  */
 export type AuditLog = Prisma.AuditLogModel
+/**
+ * Model PersonalWorkoutSession
+ * 
+ */
+export type PersonalWorkoutSession = Prisma.PersonalWorkoutSessionModel
+/**
+ * Model PersonalExerciseLog
+ * 
+ */
+export type PersonalExerciseLog = Prisma.PersonalExerciseLogModel

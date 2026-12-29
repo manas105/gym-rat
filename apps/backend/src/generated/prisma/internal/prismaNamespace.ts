@@ -429,7 +429,9 @@ export const ModelName = {
   SubscriptionInvoice: 'SubscriptionInvoice',
   SubscriptionPayment: 'SubscriptionPayment',
   SubscriptionRefund: 'SubscriptionRefund',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  PersonalWorkoutSession: 'PersonalWorkoutSession',
+  PersonalExerciseLog: 'PersonalExerciseLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -445,7 +447,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "gymMembership" | "gymMembershipRole" | "invitation" | "gym" | "branch" | "trainerProfile" | "trainerBranchAssignment" | "memberProfile" | "machine" | "machineMaintenance" | "exercise" | "workoutPlan" | "workoutPlanRevision" | "workoutDay" | "workoutExercise" | "workoutExerciseAlternativeMachine" | "workoutSession" | "machineUsage" | "exerciseLog" | "invoiceCounter" | "membershipPlan" | "memberMembership" | "membershipFreeze" | "memberFee" | "payment" | "refund" | "saasInvoiceCounter" | "gymSubscription" | "subscriptionInvoice" | "subscriptionPayment" | "subscriptionRefund" | "auditLog"
+    modelProps: "user" | "gymMembership" | "gymMembershipRole" | "invitation" | "gym" | "branch" | "trainerProfile" | "trainerBranchAssignment" | "memberProfile" | "machine" | "machineMaintenance" | "exercise" | "workoutPlan" | "workoutPlanRevision" | "workoutDay" | "workoutExercise" | "workoutExerciseAlternativeMachine" | "workoutSession" | "machineUsage" | "exerciseLog" | "invoiceCounter" | "membershipPlan" | "memberMembership" | "membershipFreeze" | "memberFee" | "payment" | "refund" | "saasInvoiceCounter" | "gymSubscription" | "subscriptionInvoice" | "subscriptionPayment" | "subscriptionRefund" | "auditLog" | "personalWorkoutSession" | "personalExerciseLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2891,6 +2893,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PersonalWorkoutSession: {
+      payload: Prisma.$PersonalWorkoutSessionPayload<ExtArgs>
+      fields: Prisma.PersonalWorkoutSessionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PersonalWorkoutSessionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalWorkoutSessionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PersonalWorkoutSessionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalWorkoutSessionPayload>
+        }
+        findFirst: {
+          args: Prisma.PersonalWorkoutSessionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalWorkoutSessionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PersonalWorkoutSessionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalWorkoutSessionPayload>
+        }
+        findMany: {
+          args: Prisma.PersonalWorkoutSessionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalWorkoutSessionPayload>[]
+        }
+        create: {
+          args: Prisma.PersonalWorkoutSessionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalWorkoutSessionPayload>
+        }
+        createMany: {
+          args: Prisma.PersonalWorkoutSessionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PersonalWorkoutSessionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalWorkoutSessionPayload>[]
+        }
+        delete: {
+          args: Prisma.PersonalWorkoutSessionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalWorkoutSessionPayload>
+        }
+        update: {
+          args: Prisma.PersonalWorkoutSessionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalWorkoutSessionPayload>
+        }
+        deleteMany: {
+          args: Prisma.PersonalWorkoutSessionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PersonalWorkoutSessionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PersonalWorkoutSessionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalWorkoutSessionPayload>[]
+        }
+        upsert: {
+          args: Prisma.PersonalWorkoutSessionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalWorkoutSessionPayload>
+        }
+        aggregate: {
+          args: Prisma.PersonalWorkoutSessionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePersonalWorkoutSession>
+        }
+        groupBy: {
+          args: Prisma.PersonalWorkoutSessionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PersonalWorkoutSessionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PersonalWorkoutSessionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PersonalWorkoutSessionCountAggregateOutputType> | number
+        }
+      }
+    }
+    PersonalExerciseLog: {
+      payload: Prisma.$PersonalExerciseLogPayload<ExtArgs>
+      fields: Prisma.PersonalExerciseLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PersonalExerciseLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalExerciseLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PersonalExerciseLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalExerciseLogPayload>
+        }
+        findFirst: {
+          args: Prisma.PersonalExerciseLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalExerciseLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PersonalExerciseLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalExerciseLogPayload>
+        }
+        findMany: {
+          args: Prisma.PersonalExerciseLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalExerciseLogPayload>[]
+        }
+        create: {
+          args: Prisma.PersonalExerciseLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalExerciseLogPayload>
+        }
+        createMany: {
+          args: Prisma.PersonalExerciseLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PersonalExerciseLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalExerciseLogPayload>[]
+        }
+        delete: {
+          args: Prisma.PersonalExerciseLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalExerciseLogPayload>
+        }
+        update: {
+          args: Prisma.PersonalExerciseLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalExerciseLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.PersonalExerciseLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PersonalExerciseLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PersonalExerciseLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalExerciseLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.PersonalExerciseLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonalExerciseLogPayload>
+        }
+        aggregate: {
+          args: Prisma.PersonalExerciseLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePersonalExerciseLog>
+        }
+        groupBy: {
+          args: Prisma.PersonalExerciseLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PersonalExerciseLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PersonalExerciseLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PersonalExerciseLogCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2940,6 +3090,9 @@ export const UserScalarFieldEnum = {
   isSuperAdmin: 'isSuperAdmin',
   status: 'status',
   emailVerifiedAt: 'emailVerifiedAt',
+  currentStreak: 'currentStreak',
+  longestStreak: 'longestStreak',
+  lastWorkoutDate: 'lastWorkoutDate',
   deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -3450,6 +3603,34 @@ export const AuditLogScalarFieldEnum = {
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
 
 
+export const PersonalWorkoutSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  status: 'status',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  notes: 'notes'
+} as const
+
+export type PersonalWorkoutSessionScalarFieldEnum = (typeof PersonalWorkoutSessionScalarFieldEnum)[keyof typeof PersonalWorkoutSessionScalarFieldEnum]
+
+
+export const PersonalExerciseLogScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  exerciseId: 'exerciseId',
+  exerciseNameSnapshot: 'exerciseNameSnapshot',
+  setNumber: 'setNumber',
+  weightKg: 'weightKg',
+  repsCompleted: 'repsCompleted',
+  durationSeconds: 'durationSeconds',
+  createdAt: 'createdAt'
+} as const
+
+export type PersonalExerciseLogScalarFieldEnum = (typeof PersonalExerciseLogScalarFieldEnum)[keyof typeof PersonalExerciseLogScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3547,6 +3728,20 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'Int'
+ */
+export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+/**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
  * Reference to a field of type 'MembershipAccountStatus'
  */
 export type EnumMembershipAccountStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MembershipAccountStatus'>
@@ -3585,20 +3780,6 @@ export type EnumGymOperationalStatusFieldRefInput<$PrismaModel> = FieldRefInputT
  * Reference to a field of type 'GymOperationalStatus[]'
  */
 export type ListEnumGymOperationalStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GymOperationalStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'Int'
- */
-export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
-
-
-/**
- * Reference to a field of type 'Int[]'
- */
-export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
     
 
 
@@ -3995,6 +4176,8 @@ export type GlobalOmitConfig = {
   subscriptionPayment?: Prisma.SubscriptionPaymentOmit
   subscriptionRefund?: Prisma.SubscriptionRefundOmit
   auditLog?: Prisma.AuditLogOmit
+  personalWorkoutSession?: Prisma.PersonalWorkoutSessionOmit
+  personalExerciseLog?: Prisma.PersonalExerciseLogOmit
 }
 
 /* Types for Logging */

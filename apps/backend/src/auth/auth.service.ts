@@ -37,7 +37,15 @@ export class AuthService {
       select: { id: true, name: true, email: true, isSuperAdmin: true },
     });
 
-    return this.signToken(user);
+    const tokenData = this.signToken(user);
+
+    return {
+      ...tokenData,
+      user: {
+        ...user,
+        memberships: [],
+      },
+    };
   }
 
   async login(data: { email: string; password: string }) {

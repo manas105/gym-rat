@@ -133,11 +133,15 @@ model User {
   isSuperAdmin    Boolean    @default(false)
   status          UserStatus @default(PENDING_VERIFICATION)
   emailVerifiedAt DateTime?
+  currentStreak   Int        @default(0)
+  longestStreak   Int        @default(0)
+  lastWorkoutDate DateTime?
   deletedAt       DateTime?
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
 
   gymMemberships       GymMembership[]
+  personalSessions     PersonalWorkoutSession[]
   recordedPayments     Payment[]             @relation("PaymentRecordedBy")
   updatedPayments      Payment[]             @relation("PaymentUpdatedBy")
   processedRefunds     Refund[]              @relation("RefundProcessedBy")
@@ -406,9 +410,10 @@ model Exercise {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
-  gym              Gym?              @relation(fields: [gymId], references: [id], onDelete: Restrict)
+  gym              Gym?                  @relation(fields: [gymId], references: [id], onDelete: Restrict)
   workoutExercises WorkoutExercise[]
   exerciseLogs     ExerciseLog[]
+  personalLogs     PersonalExerciseLog[]
 
   @@index([gymId, muscleGroup])
 }
@@ -869,4 +874,42 @@ model AuditLog {
   @@index([gymId, createdAt])
   @@index([actorId, createdAt])
   @@index([entityType, entityId])
+}
+
+// ==========================================
+// 10. PERSONAL / SOLO WORKOUTS
+// ==========================================
+
+model PersonalWorkoutSession {
+  id        String        @id @default(uuid(7))
+  userId    String
+  title     String        @default("Freestyle Workout")
+  status    SessionStatus @default(IN_PROGRESS)
+  startedAt DateTime      @default(now())
+  endedAt   DateTime?
+  notes     String?
+
+  user User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs PersonalExerciseLog[]
+
+  @@index([userId, status])
+  @@index([userId, startedAt])
+}
+
+model PersonalExerciseLog {
+  id                   String   @id @default(uuid(7))
+  sessionId            String
+  exerciseId           String
+  exerciseNameSnapshot String
+  setNumber            Int
+  weightKg             Decimal? @db.Decimal(6, 2)
+  repsCompleted        Int?
+  durationSeconds      Int?
+  createdAt            DateTime @default(now())
+
+  session  PersonalWorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exercise Exercise               @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+
+  @@index([sessionId, createdAt])
+  @@index([exerciseId])
 }

@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
 import { BillingService } from './billing.service';
 import { BillingController } from './billing.controller';
+import { RazorpayWebhookController } from './razorpay-webhook.controller';
 
 @Module({
+  controllers: [BillingController, RazorpayWebhookController],
   providers: [BillingService],
-  controllers: [BillingController]
+  exports: [BillingService],
 })
 export class BillingModule {}

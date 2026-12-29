@@ -714,14 +714,6 @@ export type MemberProfileUncheckedUpdateManyWithoutAssignedTrainerNestedInput = 
   deleteMany?: Prisma.MemberProfileScalarWhereInput | Prisma.MemberProfileScalarWhereInput[]
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type MemberProfileCreateNestedOneWithoutWorkoutPlansInput = {
   create?: Prisma.XOR<Prisma.MemberProfileCreateWithoutWorkoutPlansInput, Prisma.MemberProfileUncheckedCreateWithoutWorkoutPlansInput>
   connectOrCreate?: Prisma.MemberProfileCreateOrConnectWithoutWorkoutPlansInput
