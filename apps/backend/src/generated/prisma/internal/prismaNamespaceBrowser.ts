@@ -85,7 +85,9 @@ export const ModelName = {
   SubscriptionRefund: 'SubscriptionRefund',
   AuditLog: 'AuditLog',
   PersonalWorkoutSession: 'PersonalWorkoutSession',
-  PersonalExerciseLog: 'PersonalExerciseLog'
+  PersonalExerciseLog: 'PersonalExerciseLog',
+  PersonalRoutine: 'PersonalRoutine',
+  PersonalRoutineExercise: 'PersonalRoutineExercise'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -117,6 +119,10 @@ export const UserScalarFieldEnum = {
   currentStreak: 'currentStreak',
   longestStreak: 'longestStreak',
   lastWorkoutDate: 'lastWorkoutDate',
+  weightUnit: 'weightUnit',
+  defaultRestSeconds: 'defaultRestSeconds',
+  weeklyGoalDays: 'weeklyGoalDays',
+  fitnessGoal: 'fitnessGoal',
   deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -646,6 +652,8 @@ export const PersonalExerciseLogScalarFieldEnum = {
   exerciseId: 'exerciseId',
   exerciseNameSnapshot: 'exerciseNameSnapshot',
   setNumber: 'setNumber',
+  setType: 'setType',
+  rpe: 'rpe',
   weightKg: 'weightKg',
   repsCompleted: 'repsCompleted',
   durationSeconds: 'durationSeconds',
@@ -653,6 +661,31 @@ export const PersonalExerciseLogScalarFieldEnum = {
 } as const
 
 export type PersonalExerciseLogScalarFieldEnum = (typeof PersonalExerciseLogScalarFieldEnum)[keyof typeof PersonalExerciseLogScalarFieldEnum]
+
+
+export const PersonalRoutineScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PersonalRoutineScalarFieldEnum = (typeof PersonalRoutineScalarFieldEnum)[keyof typeof PersonalRoutineScalarFieldEnum]
+
+
+export const PersonalRoutineExerciseScalarFieldEnum = {
+  id: 'id',
+  routineId: 'routineId',
+  exerciseId: 'exerciseId',
+  targetSets: 'targetSets',
+  targetReps: 'targetReps',
+  restSeconds: 'restSeconds',
+  order: 'order'
+} as const
+
+export type PersonalRoutineExerciseScalarFieldEnum = (typeof PersonalRoutineExerciseScalarFieldEnum)[keyof typeof PersonalRoutineExerciseScalarFieldEnum]
 
 
 export const SortOrder = {

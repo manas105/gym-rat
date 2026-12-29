@@ -1,52 +1,135 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, radii, shadows } from '../../theme';
+
+type TabRouteName = 'index' | 'guides' | 'progress' | 'profile';
+
+const TAB_META: Record<
+  TabRouteName,
+  {
+    label: string;
+    icon: keyof typeof Ionicons.glyphMap;
+    activeIcon: keyof typeof Ionicons.glyphMap;
+  }
+> = {
+  index: { label: 'Train', icon: 'barbell-outline', activeIcon: 'barbell' },
+  guides: { label: 'Guides', icon: 'book-outline', activeIcon: 'book' },
+  progress: {
+    label: 'Progress',
+    icon: 'stats-chart-outline',
+    activeIcon: 'stats-chart',
+  },
+  profile: { label: 'Profile', icon: 'person-outline', activeIcon: 'person' },
+};
+
+function FloatingPillTabBar({ state, navigation }: any) {
+  const insets = useSafeAreaInsets();
+  const bottomOffset = Math.max(insets.bottom, 12);
+
+  return (
+    <View
+      pointerEvents="box-none"
+      style={[styles.barOuter, { paddingBottom: bottomOffset }]}
+    >
+      <View style={styles.barCapsule}>
+        {state.routes.map((route: any, index: number) => {
+          const isFocused = state.index === index;
+          const meta = TAB_META[route.name as TabRouteName];
+          if (!meta) return null;
+
+          const onPress = () => {
+            const event = navigation.emit({
+              type: 'tabPress',
+              target: route.key,
+              canPreventDefault: true,
+            });
+            if (!isFocused && !event.defaultPrevented) {
+              navigation.navigate(route.name);
+            }
+          };
+
+          return (
+            <Pressable
+              key={route.key}
+              onPress={onPress}
+              accessibilityRole="button"
+              accessibilityState={isFocused ? { selected: true } : {}}
+              style={[styles.tabItem, isFocused && styles.tabItemActive]}
+            >
+              <Ionicons
+                name={isFocused ? meta.activeIcon : meta.icon}
+                size={20}
+                color={isFocused ? colors.textPrimary : colors.tabInactive}
+              />
+              <Text
+                style={[styles.tabLabel, isFocused && styles.tabLabelActive]}
+              >
+                {meta.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   return (
     <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: '#2563eb',
-        tabBarInactiveTintColor: '#6b7280',
-        tabBarStyle: { borderTopColor: '#e5e7eb', backgroundColor: '#fff' },
-      }}
+      tabBar={(props) => <FloatingPillTabBar {...props} />}
+      screenOptions={{ headerShown: false }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Train',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="barbell-outline" size={size} color={color as string} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="guides"
-        options={{
-          title: 'Guides',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="book-outline" size={size} color={color as string} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="progress"
-        options={{
-          title: 'Progress',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="stats-chart-outline" size={size} color={color as string} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Profile',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person-outline" size={size} color={color as string} />
-          ),
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: 'Train' }} />
+      <Tabs.Screen name="guides" options={{ title: 'Guides' }} />
+      <Tabs.Screen name="progress" options={{ title: 'Progress' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  barOuter: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 0,
+    alignItems: 'center',
+  },
+  barCapsule: {
+    flexDirection: 'row',
+    width: '100%',
+    height: 64,
+    padding: 5,
+    borderRadius: radii.pill,
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    ...shadows.floatingBar,
+  },
+  tabItem: {
+    flex: 1,
+    height: '100%',
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  tabItemActive: {
+    backgroundColor: colors.tabActiveBg,
+  },
+  tabLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: colors.tabInactive,
+    letterSpacing: 0.1,
+  },
+  tabLabelActive: {
+    color: colors.textPrimary,
+    fontWeight: '700',
+  },
+});

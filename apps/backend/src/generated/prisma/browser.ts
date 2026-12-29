@@ -192,3 +192,13 @@ export type PersonalWorkoutSession = Prisma.PersonalWorkoutSessionModel
  * 
  */
 export type PersonalExerciseLog = Prisma.PersonalExerciseLogModel
+/**
+ * Model PersonalRoutine
+ * 
+ */
+export type PersonalRoutine = Prisma.PersonalRoutineModel
+/**
+ * Model PersonalRoutineExercise
+ * 
+ */
+export type PersonalRoutineExercise = Prisma.PersonalRoutineExerciseModel

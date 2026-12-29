@@ -29,11 +29,15 @@ export type AggregateUser = {
 export type UserAvgAggregateOutputType = {
   currentStreak: number | null
   longestStreak: number | null
+  defaultRestSeconds: number | null
+  weeklyGoalDays: number | null
 }
 
 export type UserSumAggregateOutputType = {
   currentStreak: number | null
   longestStreak: number | null
+  defaultRestSeconds: number | null
+  weeklyGoalDays: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -49,6 +53,10 @@ export type UserMinAggregateOutputType = {
   currentStreak: number | null
   longestStreak: number | null
   lastWorkoutDate: Date | null
+  weightUnit: string | null
+  defaultRestSeconds: number | null
+  weeklyGoalDays: number | null
+  fitnessGoal: string | null
   deletedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -67,6 +75,10 @@ export type UserMaxAggregateOutputType = {
   currentStreak: number | null
   longestStreak: number | null
   lastWorkoutDate: Date | null
+  weightUnit: string | null
+  defaultRestSeconds: number | null
+  weeklyGoalDays: number | null
+  fitnessGoal: string | null
   deletedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -85,6 +97,10 @@ export type UserCountAggregateOutputType = {
   currentStreak: number
   longestStreak: number
   lastWorkoutDate: number
+  weightUnit: number
+  defaultRestSeconds: number
+  weeklyGoalDays: number
+  fitnessGoal: number
   deletedAt: number
   createdAt: number
   updatedAt: number
@@ -95,11 +111,15 @@ export type UserCountAggregateOutputType = {
 export type UserAvgAggregateInputType = {
   currentStreak?: true
   longestStreak?: true
+  defaultRestSeconds?: true
+  weeklyGoalDays?: true
 }
 
 export type UserSumAggregateInputType = {
   currentStreak?: true
   longestStreak?: true
+  defaultRestSeconds?: true
+  weeklyGoalDays?: true
 }
 
 export type UserMinAggregateInputType = {
@@ -115,6 +135,10 @@ export type UserMinAggregateInputType = {
   currentStreak?: true
   longestStreak?: true
   lastWorkoutDate?: true
+  weightUnit?: true
+  defaultRestSeconds?: true
+  weeklyGoalDays?: true
+  fitnessGoal?: true
   deletedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -133,6 +157,10 @@ export type UserMaxAggregateInputType = {
   currentStreak?: true
   longestStreak?: true
   lastWorkoutDate?: true
+  weightUnit?: true
+  defaultRestSeconds?: true
+  weeklyGoalDays?: true
+  fitnessGoal?: true
   deletedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -151,6 +179,10 @@ export type UserCountAggregateInputType = {
   currentStreak?: true
   longestStreak?: true
   lastWorkoutDate?: true
+  weightUnit?: true
+  defaultRestSeconds?: true
+  weeklyGoalDays?: true
+  fitnessGoal?: true
   deletedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -256,6 +288,10 @@ export type UserGroupByOutputType = {
   currentStreak: number
   longestStreak: number
   lastWorkoutDate: Date | null
+  weightUnit: string
+  defaultRestSeconds: number
+  weeklyGoalDays: number
+  fitnessGoal: string | null
   deletedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -297,11 +333,16 @@ export type UserWhereInput = {
   currentStreak?: Prisma.IntFilter<"User"> | number
   longestStreak?: Prisma.IntFilter<"User"> | number
   lastWorkoutDate?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  weightUnit?: Prisma.StringFilter<"User"> | string
+  defaultRestSeconds?: Prisma.IntFilter<"User"> | number
+  weeklyGoalDays?: Prisma.IntFilter<"User"> | number
+  fitnessGoal?: Prisma.StringNullableFilter<"User"> | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   gymMemberships?: Prisma.GymMembershipListRelationFilter
   personalSessions?: Prisma.PersonalWorkoutSessionListRelationFilter
+  personalRoutines?: Prisma.PersonalRoutineListRelationFilter
   recordedPayments?: Prisma.PaymentListRelationFilter
   updatedPayments?: Prisma.PaymentListRelationFilter
   processedRefunds?: Prisma.RefundListRelationFilter
@@ -324,11 +365,16 @@ export type UserOrderByWithRelationInput = {
   currentStreak?: Prisma.SortOrder
   longestStreak?: Prisma.SortOrder
   lastWorkoutDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  weightUnit?: Prisma.SortOrder
+  defaultRestSeconds?: Prisma.SortOrder
+  weeklyGoalDays?: Prisma.SortOrder
+  fitnessGoal?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   gymMemberships?: Prisma.GymMembershipOrderByRelationAggregateInput
   personalSessions?: Prisma.PersonalWorkoutSessionOrderByRelationAggregateInput
+  personalRoutines?: Prisma.PersonalRoutineOrderByRelationAggregateInput
   recordedPayments?: Prisma.PaymentOrderByRelationAggregateInput
   updatedPayments?: Prisma.PaymentOrderByRelationAggregateInput
   processedRefunds?: Prisma.RefundOrderByRelationAggregateInput
@@ -354,11 +400,16 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   currentStreak?: Prisma.IntFilter<"User"> | number
   longestStreak?: Prisma.IntFilter<"User"> | number
   lastWorkoutDate?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  weightUnit?: Prisma.StringFilter<"User"> | string
+  defaultRestSeconds?: Prisma.IntFilter<"User"> | number
+  weeklyGoalDays?: Prisma.IntFilter<"User"> | number
+  fitnessGoal?: Prisma.StringNullableFilter<"User"> | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   gymMemberships?: Prisma.GymMembershipListRelationFilter
   personalSessions?: Prisma.PersonalWorkoutSessionListRelationFilter
+  personalRoutines?: Prisma.PersonalRoutineListRelationFilter
   recordedPayments?: Prisma.PaymentListRelationFilter
   updatedPayments?: Prisma.PaymentListRelationFilter
   processedRefunds?: Prisma.RefundListRelationFilter
@@ -381,6 +432,10 @@ export type UserOrderByWithAggregationInput = {
   currentStreak?: Prisma.SortOrder
   longestStreak?: Prisma.SortOrder
   lastWorkoutDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  weightUnit?: Prisma.SortOrder
+  defaultRestSeconds?: Prisma.SortOrder
+  weeklyGoalDays?: Prisma.SortOrder
+  fitnessGoal?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -407,6 +462,10 @@ export type UserScalarWhereWithAggregatesInput = {
   currentStreak?: Prisma.IntWithAggregatesFilter<"User"> | number
   longestStreak?: Prisma.IntWithAggregatesFilter<"User"> | number
   lastWorkoutDate?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  weightUnit?: Prisma.StringWithAggregatesFilter<"User"> | string
+  defaultRestSeconds?: Prisma.IntWithAggregatesFilter<"User"> | number
+  weeklyGoalDays?: Prisma.IntWithAggregatesFilter<"User"> | number
+  fitnessGoal?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -425,11 +484,16 @@ export type UserCreateInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipCreateNestedManyWithoutUserInput
   personalSessions?: Prisma.PersonalWorkoutSessionCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
   updatedPayments?: Prisma.PaymentCreateNestedManyWithoutUpdatedByInput
   processedRefunds?: Prisma.RefundCreateNestedManyWithoutProcessedByInput
@@ -452,11 +516,16 @@ export type UserUncheckedCreateInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedCreateNestedManyWithoutUserInput
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
   updatedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUpdatedByInput
   processedRefunds?: Prisma.RefundUncheckedCreateNestedManyWithoutProcessedByInput
@@ -479,11 +548,16 @@ export type UserUpdateInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUpdateManyWithoutUserNestedInput
   personalSessions?: Prisma.PersonalWorkoutSessionUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
   updatedPayments?: Prisma.PaymentUpdateManyWithoutUpdatedByNestedInput
   processedRefunds?: Prisma.RefundUpdateManyWithoutProcessedByNestedInput
@@ -506,11 +580,16 @@ export type UserUncheckedUpdateInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedUpdateManyWithoutUserNestedInput
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
   updatedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutUpdatedByNestedInput
   processedRefunds?: Prisma.RefundUncheckedUpdateManyWithoutProcessedByNestedInput
@@ -533,6 +612,10 @@ export type UserCreateManyInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -551,6 +634,10 @@ export type UserUpdateManyMutationInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -569,6 +656,10 @@ export type UserUncheckedUpdateManyInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -587,6 +678,10 @@ export type UserCountOrderByAggregateInput = {
   currentStreak?: Prisma.SortOrder
   longestStreak?: Prisma.SortOrder
   lastWorkoutDate?: Prisma.SortOrder
+  weightUnit?: Prisma.SortOrder
+  defaultRestSeconds?: Prisma.SortOrder
+  weeklyGoalDays?: Prisma.SortOrder
+  fitnessGoal?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -595,6 +690,8 @@ export type UserCountOrderByAggregateInput = {
 export type UserAvgOrderByAggregateInput = {
   currentStreak?: Prisma.SortOrder
   longestStreak?: Prisma.SortOrder
+  defaultRestSeconds?: Prisma.SortOrder
+  weeklyGoalDays?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -610,6 +707,10 @@ export type UserMaxOrderByAggregateInput = {
   currentStreak?: Prisma.SortOrder
   longestStreak?: Prisma.SortOrder
   lastWorkoutDate?: Prisma.SortOrder
+  weightUnit?: Prisma.SortOrder
+  defaultRestSeconds?: Prisma.SortOrder
+  weeklyGoalDays?: Prisma.SortOrder
+  fitnessGoal?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -628,6 +729,10 @@ export type UserMinOrderByAggregateInput = {
   currentStreak?: Prisma.SortOrder
   longestStreak?: Prisma.SortOrder
   lastWorkoutDate?: Prisma.SortOrder
+  weightUnit?: Prisma.SortOrder
+  defaultRestSeconds?: Prisma.SortOrder
+  weeklyGoalDays?: Prisma.SortOrder
+  fitnessGoal?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -636,6 +741,8 @@ export type UserMinOrderByAggregateInput = {
 export type UserSumOrderByAggregateInput = {
   currentStreak?: Prisma.SortOrder
   longestStreak?: Prisma.SortOrder
+  defaultRestSeconds?: Prisma.SortOrder
+  weeklyGoalDays?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -816,6 +923,20 @@ export type UserUpdateOneRequiredWithoutPersonalSessionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPersonalSessionsInput, Prisma.UserUpdateWithoutPersonalSessionsInput>, Prisma.UserUncheckedUpdateWithoutPersonalSessionsInput>
 }
 
+export type UserCreateNestedOneWithoutPersonalRoutinesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPersonalRoutinesInput, Prisma.UserUncheckedCreateWithoutPersonalRoutinesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPersonalRoutinesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPersonalRoutinesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPersonalRoutinesInput, Prisma.UserUncheckedCreateWithoutPersonalRoutinesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPersonalRoutinesInput
+  upsert?: Prisma.UserUpsertWithoutPersonalRoutinesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPersonalRoutinesInput, Prisma.UserUpdateWithoutPersonalRoutinesInput>, Prisma.UserUncheckedUpdateWithoutPersonalRoutinesInput>
+}
+
 export type UserCreateWithoutGymMembershipsInput = {
   id?: string
   email: string
@@ -829,10 +950,15 @@ export type UserCreateWithoutGymMembershipsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   personalSessions?: Prisma.PersonalWorkoutSessionCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
   updatedPayments?: Prisma.PaymentCreateNestedManyWithoutUpdatedByInput
   processedRefunds?: Prisma.RefundCreateNestedManyWithoutProcessedByInput
@@ -855,10 +981,15 @@ export type UserUncheckedCreateWithoutGymMembershipsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
   updatedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUpdatedByInput
   processedRefunds?: Prisma.RefundUncheckedCreateNestedManyWithoutProcessedByInput
@@ -897,10 +1028,15 @@ export type UserUpdateWithoutGymMembershipsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   personalSessions?: Prisma.PersonalWorkoutSessionUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
   updatedPayments?: Prisma.PaymentUpdateManyWithoutUpdatedByNestedInput
   processedRefunds?: Prisma.RefundUpdateManyWithoutProcessedByNestedInput
@@ -923,10 +1059,15 @@ export type UserUncheckedUpdateWithoutGymMembershipsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
   updatedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutUpdatedByNestedInput
   processedRefunds?: Prisma.RefundUncheckedUpdateManyWithoutProcessedByNestedInput
@@ -949,11 +1090,16 @@ export type UserCreateWithoutSentInvitationsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipCreateNestedManyWithoutUserInput
   personalSessions?: Prisma.PersonalWorkoutSessionCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
   updatedPayments?: Prisma.PaymentCreateNestedManyWithoutUpdatedByInput
   processedRefunds?: Prisma.RefundCreateNestedManyWithoutProcessedByInput
@@ -975,11 +1121,16 @@ export type UserUncheckedCreateWithoutSentInvitationsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedCreateNestedManyWithoutUserInput
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
   updatedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUpdatedByInput
   processedRefunds?: Prisma.RefundUncheckedCreateNestedManyWithoutProcessedByInput
@@ -1017,11 +1168,16 @@ export type UserUpdateWithoutSentInvitationsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUpdateManyWithoutUserNestedInput
   personalSessions?: Prisma.PersonalWorkoutSessionUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
   updatedPayments?: Prisma.PaymentUpdateManyWithoutUpdatedByNestedInput
   processedRefunds?: Prisma.RefundUpdateManyWithoutProcessedByNestedInput
@@ -1043,11 +1199,16 @@ export type UserUncheckedUpdateWithoutSentInvitationsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedUpdateManyWithoutUserNestedInput
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
   updatedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutUpdatedByNestedInput
   processedRefunds?: Prisma.RefundUncheckedUpdateManyWithoutProcessedByNestedInput
@@ -1069,11 +1230,16 @@ export type UserCreateWithoutCreatedPlanRevisionsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipCreateNestedManyWithoutUserInput
   personalSessions?: Prisma.PersonalWorkoutSessionCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
   updatedPayments?: Prisma.PaymentCreateNestedManyWithoutUpdatedByInput
   processedRefunds?: Prisma.RefundCreateNestedManyWithoutProcessedByInput
@@ -1095,11 +1261,16 @@ export type UserUncheckedCreateWithoutCreatedPlanRevisionsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedCreateNestedManyWithoutUserInput
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
   updatedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUpdatedByInput
   processedRefunds?: Prisma.RefundUncheckedCreateNestedManyWithoutProcessedByInput
@@ -1137,11 +1308,16 @@ export type UserUpdateWithoutCreatedPlanRevisionsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUpdateManyWithoutUserNestedInput
   personalSessions?: Prisma.PersonalWorkoutSessionUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
   updatedPayments?: Prisma.PaymentUpdateManyWithoutUpdatedByNestedInput
   processedRefunds?: Prisma.RefundUpdateManyWithoutProcessedByNestedInput
@@ -1163,11 +1339,16 @@ export type UserUncheckedUpdateWithoutCreatedPlanRevisionsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedUpdateManyWithoutUserNestedInput
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
   updatedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutUpdatedByNestedInput
   processedRefunds?: Prisma.RefundUncheckedUpdateManyWithoutProcessedByNestedInput
@@ -1189,11 +1370,16 @@ export type UserCreateWithoutRecordedPaymentsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipCreateNestedManyWithoutUserInput
   personalSessions?: Prisma.PersonalWorkoutSessionCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineCreateNestedManyWithoutUserInput
   updatedPayments?: Prisma.PaymentCreateNestedManyWithoutUpdatedByInput
   processedRefunds?: Prisma.RefundCreateNestedManyWithoutProcessedByInput
   processedSubRefunds?: Prisma.SubscriptionRefundCreateNestedManyWithoutProcessedByInput
@@ -1215,11 +1401,16 @@ export type UserUncheckedCreateWithoutRecordedPaymentsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedCreateNestedManyWithoutUserInput
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedCreateNestedManyWithoutUserInput
   updatedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUpdatedByInput
   processedRefunds?: Prisma.RefundUncheckedCreateNestedManyWithoutProcessedByInput
   processedSubRefunds?: Prisma.SubscriptionRefundUncheckedCreateNestedManyWithoutProcessedByInput
@@ -1246,11 +1437,16 @@ export type UserCreateWithoutUpdatedPaymentsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipCreateNestedManyWithoutUserInput
   personalSessions?: Prisma.PersonalWorkoutSessionCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
   processedRefunds?: Prisma.RefundCreateNestedManyWithoutProcessedByInput
   processedSubRefunds?: Prisma.SubscriptionRefundCreateNestedManyWithoutProcessedByInput
@@ -1272,11 +1468,16 @@ export type UserUncheckedCreateWithoutUpdatedPaymentsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedCreateNestedManyWithoutUserInput
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
   processedRefunds?: Prisma.RefundUncheckedCreateNestedManyWithoutProcessedByInput
   processedSubRefunds?: Prisma.SubscriptionRefundUncheckedCreateNestedManyWithoutProcessedByInput
@@ -1314,11 +1515,16 @@ export type UserUpdateWithoutRecordedPaymentsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUpdateManyWithoutUserNestedInput
   personalSessions?: Prisma.PersonalWorkoutSessionUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUpdateManyWithoutUserNestedInput
   updatedPayments?: Prisma.PaymentUpdateManyWithoutUpdatedByNestedInput
   processedRefunds?: Prisma.RefundUpdateManyWithoutProcessedByNestedInput
   processedSubRefunds?: Prisma.SubscriptionRefundUpdateManyWithoutProcessedByNestedInput
@@ -1340,11 +1546,16 @@ export type UserUncheckedUpdateWithoutRecordedPaymentsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedUpdateManyWithoutUserNestedInput
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedUpdateManyWithoutUserNestedInput
   updatedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutUpdatedByNestedInput
   processedRefunds?: Prisma.RefundUncheckedUpdateManyWithoutProcessedByNestedInput
   processedSubRefunds?: Prisma.SubscriptionRefundUncheckedUpdateManyWithoutProcessedByNestedInput
@@ -1377,11 +1588,16 @@ export type UserUpdateWithoutUpdatedPaymentsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUpdateManyWithoutUserNestedInput
   personalSessions?: Prisma.PersonalWorkoutSessionUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
   processedRefunds?: Prisma.RefundUpdateManyWithoutProcessedByNestedInput
   processedSubRefunds?: Prisma.SubscriptionRefundUpdateManyWithoutProcessedByNestedInput
@@ -1403,11 +1619,16 @@ export type UserUncheckedUpdateWithoutUpdatedPaymentsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedUpdateManyWithoutUserNestedInput
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
   processedRefunds?: Prisma.RefundUncheckedUpdateManyWithoutProcessedByNestedInput
   processedSubRefunds?: Prisma.SubscriptionRefundUncheckedUpdateManyWithoutProcessedByNestedInput
@@ -1429,11 +1650,16 @@ export type UserCreateWithoutProcessedRefundsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipCreateNestedManyWithoutUserInput
   personalSessions?: Prisma.PersonalWorkoutSessionCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
   updatedPayments?: Prisma.PaymentCreateNestedManyWithoutUpdatedByInput
   processedSubRefunds?: Prisma.SubscriptionRefundCreateNestedManyWithoutProcessedByInput
@@ -1455,11 +1681,16 @@ export type UserUncheckedCreateWithoutProcessedRefundsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedCreateNestedManyWithoutUserInput
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
   updatedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUpdatedByInput
   processedSubRefunds?: Prisma.SubscriptionRefundUncheckedCreateNestedManyWithoutProcessedByInput
@@ -1497,11 +1728,16 @@ export type UserUpdateWithoutProcessedRefundsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUpdateManyWithoutUserNestedInput
   personalSessions?: Prisma.PersonalWorkoutSessionUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
   updatedPayments?: Prisma.PaymentUpdateManyWithoutUpdatedByNestedInput
   processedSubRefunds?: Prisma.SubscriptionRefundUpdateManyWithoutProcessedByNestedInput
@@ -1523,11 +1759,16 @@ export type UserUncheckedUpdateWithoutProcessedRefundsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedUpdateManyWithoutUserNestedInput
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
   updatedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutUpdatedByNestedInput
   processedSubRefunds?: Prisma.SubscriptionRefundUncheckedUpdateManyWithoutProcessedByNestedInput
@@ -1549,11 +1790,16 @@ export type UserCreateWithoutProcessedSubRefundsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipCreateNestedManyWithoutUserInput
   personalSessions?: Prisma.PersonalWorkoutSessionCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
   updatedPayments?: Prisma.PaymentCreateNestedManyWithoutUpdatedByInput
   processedRefunds?: Prisma.RefundCreateNestedManyWithoutProcessedByInput
@@ -1575,11 +1821,16 @@ export type UserUncheckedCreateWithoutProcessedSubRefundsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedCreateNestedManyWithoutUserInput
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
   updatedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUpdatedByInput
   processedRefunds?: Prisma.RefundUncheckedCreateNestedManyWithoutProcessedByInput
@@ -1617,11 +1868,16 @@ export type UserUpdateWithoutProcessedSubRefundsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUpdateManyWithoutUserNestedInput
   personalSessions?: Prisma.PersonalWorkoutSessionUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
   updatedPayments?: Prisma.PaymentUpdateManyWithoutUpdatedByNestedInput
   processedRefunds?: Prisma.RefundUpdateManyWithoutProcessedByNestedInput
@@ -1643,11 +1899,16 @@ export type UserUncheckedUpdateWithoutProcessedSubRefundsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedUpdateManyWithoutUserNestedInput
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
   updatedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutUpdatedByNestedInput
   processedRefunds?: Prisma.RefundUncheckedUpdateManyWithoutProcessedByNestedInput
@@ -1669,11 +1930,16 @@ export type UserCreateWithoutAuditLogsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipCreateNestedManyWithoutUserInput
   personalSessions?: Prisma.PersonalWorkoutSessionCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
   updatedPayments?: Prisma.PaymentCreateNestedManyWithoutUpdatedByInput
   processedRefunds?: Prisma.RefundCreateNestedManyWithoutProcessedByInput
@@ -1695,11 +1961,16 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedCreateNestedManyWithoutUserInput
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
   updatedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUpdatedByInput
   processedRefunds?: Prisma.RefundUncheckedCreateNestedManyWithoutProcessedByInput
@@ -1737,11 +2008,16 @@ export type UserUpdateWithoutAuditLogsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUpdateManyWithoutUserNestedInput
   personalSessions?: Prisma.PersonalWorkoutSessionUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
   updatedPayments?: Prisma.PaymentUpdateManyWithoutUpdatedByNestedInput
   processedRefunds?: Prisma.RefundUpdateManyWithoutProcessedByNestedInput
@@ -1763,11 +2039,16 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedUpdateManyWithoutUserNestedInput
   personalSessions?: Prisma.PersonalWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
   updatedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutUpdatedByNestedInput
   processedRefunds?: Prisma.RefundUncheckedUpdateManyWithoutProcessedByNestedInput
@@ -1789,10 +2070,15 @@ export type UserCreateWithoutPersonalSessionsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
   updatedPayments?: Prisma.PaymentCreateNestedManyWithoutUpdatedByInput
   processedRefunds?: Prisma.RefundCreateNestedManyWithoutProcessedByInput
@@ -1815,10 +2101,15 @@ export type UserUncheckedCreateWithoutPersonalSessionsInput = {
   currentStreak?: number
   longestStreak?: number
   lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedCreateNestedManyWithoutUserInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedCreateNestedManyWithoutUserInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
   updatedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUpdatedByInput
   processedRefunds?: Prisma.RefundUncheckedCreateNestedManyWithoutProcessedByInput
@@ -1857,10 +2148,15 @@ export type UserUpdateWithoutPersonalSessionsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
   updatedPayments?: Prisma.PaymentUpdateManyWithoutUpdatedByNestedInput
   processedRefunds?: Prisma.RefundUpdateManyWithoutProcessedByNestedInput
@@ -1883,10 +2179,155 @@ export type UserUncheckedUpdateWithoutPersonalSessionsInput = {
   currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
   longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gymMemberships?: Prisma.GymMembershipUncheckedUpdateManyWithoutUserNestedInput
+  personalRoutines?: Prisma.PersonalRoutineUncheckedUpdateManyWithoutUserNestedInput
+  recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  updatedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  processedRefunds?: Prisma.RefundUncheckedUpdateManyWithoutProcessedByNestedInput
+  processedSubRefunds?: Prisma.SubscriptionRefundUncheckedUpdateManyWithoutProcessedByNestedInput
+  createdPlanRevisions?: Prisma.WorkoutPlanRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+}
+
+export type UserCreateWithoutPersonalRoutinesInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name: string
+  phone?: string | null
+  avatarUrl?: string | null
+  isSuperAdmin?: boolean
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  currentStreak?: number
+  longestStreak?: number
+  lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  gymMemberships?: Prisma.GymMembershipCreateNestedManyWithoutUserInput
+  personalSessions?: Prisma.PersonalWorkoutSessionCreateNestedManyWithoutUserInput
+  recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
+  updatedPayments?: Prisma.PaymentCreateNestedManyWithoutUpdatedByInput
+  processedRefunds?: Prisma.RefundCreateNestedManyWithoutProcessedByInput
+  processedSubRefunds?: Prisma.SubscriptionRefundCreateNestedManyWithoutProcessedByInput
+  createdPlanRevisions?: Prisma.WorkoutPlanRevisionCreateNestedManyWithoutCreatedByInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutPersonalRoutinesInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name: string
+  phone?: string | null
+  avatarUrl?: string | null
+  isSuperAdmin?: boolean
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  currentStreak?: number
+  longestStreak?: number
+  lastWorkoutDate?: Date | string | null
+  weightUnit?: string
+  defaultRestSeconds?: number
+  weeklyGoalDays?: number
+  fitnessGoal?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  gymMemberships?: Prisma.GymMembershipUncheckedCreateNestedManyWithoutUserInput
+  personalSessions?: Prisma.PersonalWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
+  recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  updatedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUpdatedByInput
+  processedRefunds?: Prisma.RefundUncheckedCreateNestedManyWithoutProcessedByInput
+  processedSubRefunds?: Prisma.SubscriptionRefundUncheckedCreateNestedManyWithoutProcessedByInput
+  createdPlanRevisions?: Prisma.WorkoutPlanRevisionUncheckedCreateNestedManyWithoutCreatedByInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutPersonalRoutinesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPersonalRoutinesInput, Prisma.UserUncheckedCreateWithoutPersonalRoutinesInput>
+}
+
+export type UserUpsertWithoutPersonalRoutinesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPersonalRoutinesInput, Prisma.UserUncheckedUpdateWithoutPersonalRoutinesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPersonalRoutinesInput, Prisma.UserUncheckedCreateWithoutPersonalRoutinesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPersonalRoutinesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPersonalRoutinesInput, Prisma.UserUncheckedUpdateWithoutPersonalRoutinesInput>
+}
+
+export type UserUpdateWithoutPersonalRoutinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  gymMemberships?: Prisma.GymMembershipUpdateManyWithoutUserNestedInput
+  personalSessions?: Prisma.PersonalWorkoutSessionUpdateManyWithoutUserNestedInput
+  recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
+  updatedPayments?: Prisma.PaymentUpdateManyWithoutUpdatedByNestedInput
+  processedRefunds?: Prisma.RefundUpdateManyWithoutProcessedByNestedInput
+  processedSubRefunds?: Prisma.SubscriptionRefundUpdateManyWithoutProcessedByNestedInput
+  createdPlanRevisions?: Prisma.WorkoutPlanRevisionUpdateManyWithoutCreatedByNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPersonalRoutinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  lastWorkoutDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weightUnit?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultRestSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  weeklyGoalDays?: Prisma.IntFieldUpdateOperationsInput | number
+  fitnessGoal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  gymMemberships?: Prisma.GymMembershipUncheckedUpdateManyWithoutUserNestedInput
+  personalSessions?: Prisma.PersonalWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
   updatedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutUpdatedByNestedInput
   processedRefunds?: Prisma.RefundUncheckedUpdateManyWithoutProcessedByNestedInput
@@ -1904,6 +2345,7 @@ export type UserUncheckedUpdateWithoutPersonalSessionsInput = {
 export type UserCountOutputType = {
   gymMemberships: number
   personalSessions: number
+  personalRoutines: number
   recordedPayments: number
   updatedPayments: number
   processedRefunds: number
@@ -1916,6 +2358,7 @@ export type UserCountOutputType = {
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   gymMemberships?: boolean | UserCountOutputTypeCountGymMembershipsArgs
   personalSessions?: boolean | UserCountOutputTypeCountPersonalSessionsArgs
+  personalRoutines?: boolean | UserCountOutputTypeCountPersonalRoutinesArgs
   recordedPayments?: boolean | UserCountOutputTypeCountRecordedPaymentsArgs
   updatedPayments?: boolean | UserCountOutputTypeCountUpdatedPaymentsArgs
   processedRefunds?: boolean | UserCountOutputTypeCountProcessedRefundsArgs
@@ -1947,6 +2390,13 @@ export type UserCountOutputTypeCountGymMembershipsArgs<ExtArgs extends runtime.T
  */
 export type UserCountOutputTypeCountPersonalSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PersonalWorkoutSessionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPersonalRoutinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PersonalRoutineWhereInput
 }
 
 /**
@@ -2012,11 +2462,16 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   currentStreak?: boolean
   longestStreak?: boolean
   lastWorkoutDate?: boolean
+  weightUnit?: boolean
+  defaultRestSeconds?: boolean
+  weeklyGoalDays?: boolean
+  fitnessGoal?: boolean
   deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   gymMemberships?: boolean | Prisma.User$gymMembershipsArgs<ExtArgs>
   personalSessions?: boolean | Prisma.User$personalSessionsArgs<ExtArgs>
+  personalRoutines?: boolean | Prisma.User$personalRoutinesArgs<ExtArgs>
   recordedPayments?: boolean | Prisma.User$recordedPaymentsArgs<ExtArgs>
   updatedPayments?: boolean | Prisma.User$updatedPaymentsArgs<ExtArgs>
   processedRefunds?: boolean | Prisma.User$processedRefundsArgs<ExtArgs>
@@ -2040,6 +2495,10 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   currentStreak?: boolean
   longestStreak?: boolean
   lastWorkoutDate?: boolean
+  weightUnit?: boolean
+  defaultRestSeconds?: boolean
+  weeklyGoalDays?: boolean
+  fitnessGoal?: boolean
   deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2058,6 +2517,10 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   currentStreak?: boolean
   longestStreak?: boolean
   lastWorkoutDate?: boolean
+  weightUnit?: boolean
+  defaultRestSeconds?: boolean
+  weeklyGoalDays?: boolean
+  fitnessGoal?: boolean
   deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2076,15 +2539,20 @@ export type UserSelectScalar = {
   currentStreak?: boolean
   longestStreak?: boolean
   lastWorkoutDate?: boolean
+  weightUnit?: boolean
+  defaultRestSeconds?: boolean
+  weeklyGoalDays?: boolean
+  fitnessGoal?: boolean
   deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "name" | "phone" | "avatarUrl" | "isSuperAdmin" | "status" | "emailVerifiedAt" | "currentStreak" | "longestStreak" | "lastWorkoutDate" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "name" | "phone" | "avatarUrl" | "isSuperAdmin" | "status" | "emailVerifiedAt" | "currentStreak" | "longestStreak" | "lastWorkoutDate" | "weightUnit" | "defaultRestSeconds" | "weeklyGoalDays" | "fitnessGoal" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   gymMemberships?: boolean | Prisma.User$gymMembershipsArgs<ExtArgs>
   personalSessions?: boolean | Prisma.User$personalSessionsArgs<ExtArgs>
+  personalRoutines?: boolean | Prisma.User$personalRoutinesArgs<ExtArgs>
   recordedPayments?: boolean | Prisma.User$recordedPaymentsArgs<ExtArgs>
   updatedPayments?: boolean | Prisma.User$updatedPaymentsArgs<ExtArgs>
   processedRefunds?: boolean | Prisma.User$processedRefundsArgs<ExtArgs>
@@ -2102,6 +2570,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     gymMemberships: Prisma.$GymMembershipPayload<ExtArgs>[]
     personalSessions: Prisma.$PersonalWorkoutSessionPayload<ExtArgs>[]
+    personalRoutines: Prisma.$PersonalRoutinePayload<ExtArgs>[]
     recordedPayments: Prisma.$PaymentPayload<ExtArgs>[]
     updatedPayments: Prisma.$PaymentPayload<ExtArgs>[]
     processedRefunds: Prisma.$RefundPayload<ExtArgs>[]
@@ -2123,6 +2592,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     currentStreak: number
     longestStreak: number
     lastWorkoutDate: Date | null
+    weightUnit: string
+    defaultRestSeconds: number
+    weeklyGoalDays: number
+    fitnessGoal: string | null
     deletedAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -2522,6 +2995,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   gymMemberships<T extends Prisma.User$gymMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$gymMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GymMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   personalSessions<T extends Prisma.User$personalSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$personalSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PersonalWorkoutSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  personalRoutines<T extends Prisma.User$personalRoutinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$personalRoutinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PersonalRoutinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recordedPayments<T extends Prisma.User$recordedPaymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$recordedPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   updatedPayments<T extends Prisma.User$updatedPaymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$updatedPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   processedRefunds<T extends Prisma.User$processedRefundsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$processedRefundsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RefundPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2570,6 +3044,10 @@ export interface UserFieldRefs {
   readonly currentStreak: Prisma.FieldRef<"User", 'Int'>
   readonly longestStreak: Prisma.FieldRef<"User", 'Int'>
   readonly lastWorkoutDate: Prisma.FieldRef<"User", 'DateTime'>
+  readonly weightUnit: Prisma.FieldRef<"User", 'String'>
+  readonly defaultRestSeconds: Prisma.FieldRef<"User", 'Int'>
+  readonly weeklyGoalDays: Prisma.FieldRef<"User", 'Int'>
+  readonly fitnessGoal: Prisma.FieldRef<"User", 'String'>
   readonly deletedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
@@ -3011,6 +3489,30 @@ export type User$personalSessionsArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.PersonalWorkoutSessionScalarFieldEnum | Prisma.PersonalWorkoutSessionScalarFieldEnum[]
+}
+
+/**
+ * User.personalRoutines
+ */
+export type User$personalRoutinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PersonalRoutine
+   */
+  select?: Prisma.PersonalRoutineSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PersonalRoutine
+   */
+  omit?: Prisma.PersonalRoutineOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PersonalRoutineInclude<ExtArgs> | null
+  where?: Prisma.PersonalRoutineWhereInput
+  orderBy?: Prisma.PersonalRoutineOrderByWithRelationInput | Prisma.PersonalRoutineOrderByWithRelationInput[]
+  cursor?: Prisma.PersonalRoutineWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PersonalRoutineScalarFieldEnum | Prisma.PersonalRoutineScalarFieldEnum[]
 }
 
 /**

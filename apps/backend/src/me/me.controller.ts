@@ -1,8 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
+  Patch,
   Post,
   Query,
   Req,
@@ -27,12 +29,66 @@ export class MeController {
     return this.meService.getProfile(req.user.id);
   }
 
+  @Patch('preferences')
+  updatePreferences(
+    @Req() req: AuthenticatedRequest,
+    @Body()
+    body: {
+      name?: string;
+      weightUnit?: string;
+      defaultRestSeconds?: number;
+      weeklyGoalDays?: number;
+      fitnessGoal?: string | null;
+    },
+  ) {
+    return this.meService.updatePreferences(req.user.id, body);
+  }
+
   @Get('exercises')
   getExercises(
     @Req() req: AuthenticatedRequest,
     @Query('muscleGroup') muscleGroup?: string,
   ) {
     return this.meService.getExercises(req.user.id, muscleGroup);
+  }
+
+  @Get('exercises/:exerciseId')
+  getExerciseDetail(
+    @Req() req: AuthenticatedRequest,
+    @Param('exerciseId') exerciseId: string,
+  ) {
+    return this.meService.getExerciseDetail(req.user.id, exerciseId);
+  }
+
+  @Get('routines')
+  getRoutines(@Req() req: AuthenticatedRequest) {
+    return this.meService.getRoutines(req.user.id);
+  }
+
+  @Post('routines')
+  createRoutine(
+    @Req() req: AuthenticatedRequest,
+    @Body()
+    body: {
+      name: string;
+      description?: string;
+      exercises: {
+        exerciseId: string;
+        targetSets?: number;
+        targetReps?: number;
+        restSeconds?: number;
+      }[];
+    },
+  ) {
+    return this.meService.createRoutine(req.user.id, body);
+  }
+
+  @Delete('routines/:routineId')
+  deleteRoutine(
+    @Req() req: AuthenticatedRequest,
+    @Param('routineId') routineId: string,
+  ) {
+    return this.meService.deleteRoutine(req.user.id, routineId);
   }
 
   @Get('sessions/active')
@@ -43,9 +99,26 @@ export class MeController {
   @Post('sessions/start')
   startSession(
     @Req() req: AuthenticatedRequest,
-    @Body() body: { title?: string },
+    @Body() body: { title?: string; routineId?: string },
   ) {
-    return this.meService.startSession(req.user.id, body?.title);
+    return this.meService.startSession(
+      req.user.id,
+      body?.title,
+      body?.routineId,
+    );
+  }
+
+  @Patch('sessions/:sessionId/notes')
+  updateSessionNotes(
+    @Req() req: AuthenticatedRequest,
+    @Param('sessionId') sessionId: string,
+    @Body() body: { notes: string },
+  ) {
+    return this.meService.updateSessionNotes(
+      req.user.id,
+      sessionId,
+      body?.notes ?? '',
+    );
   }
 
   @Post('sessions/:sessionId/logs')
@@ -58,9 +131,20 @@ export class MeController {
       weightKg?: number;
       repsCompleted?: number;
       durationSeconds?: number;
+      setType?: string;
+      rpe?: number;
     },
   ) {
     return this.meService.logSet(req.user.id, sessionId, body);
+  }
+
+  @Delete('sessions/:sessionId/logs/:logId')
+  deleteLog(
+    @Req() req: AuthenticatedRequest,
+    @Param('sessionId') sessionId: string,
+    @Param('logId') logId: string,
+  ) {
+    return this.meService.deleteLog(req.user.id, sessionId, logId);
   }
 
   @Post('sessions/:sessionId/complete')
@@ -74,5 +158,10 @@ export class MeController {
   @Get('progress')
   getProgress(@Req() req: AuthenticatedRequest) {
     return this.meService.getProgress(req.user.id);
+  }
+
+  @Get('export')
+  exportWorkouts(@Req() req: AuthenticatedRequest) {
+    return this.meService.exportWorkouts(req.user.id);
   }
 }

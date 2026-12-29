@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  ActivityIndicator,
   Linking,
   Pressable,
   ScrollView,
@@ -9,8 +10,13 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { useQuery } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { apiFetch } from '../../../lib/api';
+import { PlateIcon } from '../../components/RookMotifs';
+import { colors, radii, tabularNum } from '../../theme';
 
 type Exercise = {
   id: string;
@@ -20,9 +26,19 @@ type Exercise = {
   guideVideoUrl: string | null;
 };
 
-const MUSCLES = ['ALL', 'CHEST', 'BACK', 'LEGS', 'SHOULDERS', 'ARMS', 'CORE', 'CARDIO'];
+const MUSCLES = [
+  'ALL',
+  'CHEST',
+  'BACK',
+  'LEGS',
+  'SHOULDERS',
+  'ARMS',
+  'CORE',
+  'CARDIO',
+];
 
 export default function GuidesTab() {
+  const router = useRouter();
   const [search, setSearch] = useState('');
   const [muscle, setMuscle] = useState('ALL');
 
@@ -33,98 +49,258 @@ export default function GuidesTab() {
 
   const filtered = exercises.filter((ex) => {
     const matchesMuscle = muscle === 'ALL' || ex.muscleGroup === muscle;
-    const matchesSearch = ex.name.toLowerCase().includes(search.trim().toLowerCase());
+    const matchesSearch = ex.name
+      .toLowerCase()
+      .includes(search.trim().toLowerCase());
     return matchesMuscle && matchesSearch;
   });
 
   return (
-    <SafeAreaView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>Exercise Guides</Text>
+    <SafeAreaView style={styles.screen} edges={['top']}>
+      <StatusBar style="dark" />
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header */}
+        <View style={styles.header}>
+          <Text style={styles.eyebrow}>LIBRARY</Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.title}>Exercises</Text>
+            <View style={styles.countPill}>
+              <Text style={[styles.countText, tabularNum]}>
+                {filtered.length}
+              </Text>
+            </View>
+          </View>
+        </View>
 
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search exercises (e.g., Bench Press)"
-          value={search}
-          onChangeText={setSearch}
-        />
+        {/* Pill Search Bar */}
+        <View style={styles.searchRow}>
+          <Ionicons
+            name="search-outline"
+            size={18}
+            color={colors.textSecondary}
+          />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search exercises (e.g., Bench Press)"
+            placeholderTextColor={colors.textMuted}
+            value={search}
+            onChangeText={setSearch}
+          />
+          {search.length > 0 && (
+            <Pressable onPress={() => setSearch('')}>
+              <Ionicons
+                name="close-circle"
+                size={18}
+                color={colors.textMuted}
+              />
+            </Pressable>
+          )}
+        </View>
 
+        {/* Muscle Filter Pills */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            {MUSCLES.map((m) => (
-              <Pressable
-                key={m}
-                onPress={() => setMuscle(m)}
-                style={[styles.chip, muscle === m && styles.chipActive]}
-              >
-                <Text style={[styles.chipText, muscle === m && styles.chipTextActive]}>
-                  {m}
-                </Text>
-              </Pressable>
-            ))}
+            {MUSCLES.map((m) => {
+              const active = muscle === m;
+              return (
+                <Pressable
+                  key={m}
+                  onPress={() => setMuscle(m)}
+                  style={[styles.chip, active && styles.chipActive]}
+                >
+                  <Text
+                    style={[styles.chipText, active && styles.chipTextActive]}
+                  >
+                    {m === 'ALL'
+                      ? 'All'
+                      : m.charAt(0) + m.slice(1).toLowerCase()}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
         </ScrollView>
 
-        {isLoading && <Text style={styles.muted}>Loading exercises...</Text>}
+        {isLoading && (
+          <ActivityIndicator
+            color={colors.ember}
+            style={{ marginVertical: 24 }}
+          />
+        )}
 
-        {filtered.map((ex) => (
-          <View key={ex.id} style={styles.card}>
-            <View style={styles.cardTop}>
-              <Text style={styles.exName}>{ex.name}</Text>
-              <View style={styles.pill}>
-                <Text style={styles.pillText}>{ex.muscleGroup}</Text>
-              </View>
-            </View>
-            <Text style={styles.desc}>
-              {ex.description || 'Control the eccentric phase and maintain strict form.'}
+        {!isLoading && filtered.length === 0 && (
+          <View style={styles.emptyCard}>
+            <PlateIcon size={54} variant="outline" />
+            <Text style={styles.emptyTitle}>No matches found</Text>
+            <Text style={styles.emptyDesc}>
+              Try another muscle filter or clear your search term.
             </Text>
-            {ex.guideVideoUrl && (
-              <Pressable onPress={() => Linking.openURL(ex.guideVideoUrl!)}>
-                <Text style={styles.videoLink}>Watch Form Video →</Text>
-              </Pressable>
-            )}
           </View>
-        ))}
+        )}
+
+        <View style={{ gap: 10 }}>
+          {filtered.map((ex) => (
+            <Pressable
+              key={ex.id}
+              style={styles.card}
+              onPress={() => router.push(`/exercise/${ex.id}`)}
+            >
+              <View style={styles.cardTop}>
+                <PlateIcon size={38} variant="dark" />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.exName}>{ex.name}</Text>
+                  <Text style={styles.muscleLabel}>{ex.muscleGroup}</Text>
+                </View>
+                <View style={styles.pill}>
+                  <Text style={styles.pillText}>GUIDE</Text>
+                </View>
+                <Ionicons
+                  name="chevron-forward"
+                  size={16}
+                  color={colors.textMuted}
+                />
+              </View>
+
+              <Text style={styles.desc}>
+                {ex.description ||
+                  'Control the eccentric phase and maintain strict form throughout the movement.'}
+              </Text>
+
+              {ex.guideVideoUrl && (
+                <Pressable
+                  style={styles.videoBtn}
+                  onPress={() => Linking.openURL(ex.guideVideoUrl!)}
+                >
+                  <Ionicons name="play-circle" size={16} color={colors.ember} />
+                  <Text style={styles.videoLink}>Watch demo</Text>
+                </Pressable>
+              )}
+            </Pressable>
+          ))}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#f9fafb' },
-  content: { padding: 16, gap: 12, paddingBottom: 36 },
-  title: { fontSize: 22, fontWeight: '700', color: '#111827' },
-  searchInput: {
-    borderWidth: 1,
-    borderColor: '#d1d5db',
-    borderRadius: 10,
+  screen: { flex: 1, backgroundColor: colors.canvas },
+  content: { padding: 18, gap: 14, paddingBottom: 112 },
+  header: { gap: 2 },
+  eyebrow: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.ember,
+    letterSpacing: 1,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  title: {
+    fontSize: 30,
+    fontWeight: '800',
+    color: colors.textPrimary,
+    letterSpacing: -0.6,
+  },
+  countPill: {
+    backgroundColor: colors.surface,
     paddingHorizontal: 12,
-    paddingVertical: 10,
-    backgroundColor: '#fff',
+    paddingVertical: 5,
+    borderRadius: radii.pill,
+  },
+  countText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.textSecondary,
+  },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.surface,
+    borderRadius: radii.pill,
+    paddingHorizontal: 16,
+    height: 48,
+  },
+  searchInput: {
+    flex: 1,
     fontSize: 14,
+    fontWeight: '500',
+    color: colors.textPrimary,
   },
   chip: {
-    backgroundColor: '#f3f4f6',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
+    backgroundColor: colors.surface,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: radii.pill,
   },
-  chipActive: { backgroundColor: '#2563eb' },
-  chipText: { fontSize: 12, fontWeight: '600', color: '#374151' },
-  chipTextActive: { color: '#fff' },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 14,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: '#e5e7eb',
+  chipActive: { backgroundColor: colors.buttonDark },
+  chipText: { fontSize: 12, fontWeight: '600', color: colors.textSecondary },
+  chipTextActive: { color: '#FFFFFF', fontWeight: '700' },
+  emptyCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.lg,
+    padding: 28,
+    alignItems: 'center',
     gap: 8,
+    marginTop: 10,
   },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  exName: { fontSize: 15, fontWeight: '700', color: '#111827', flex: 1 },
-  pill: { backgroundColor: '#eff6ff', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  pillText: { fontSize: 10, fontWeight: '700', color: '#1d4ed8' },
-  desc: { fontSize: 13, color: '#4b5563', lineHeight: 19 },
-  videoLink: { fontSize: 13, fontWeight: '600', color: '#2563eb' },
-  muted: { fontSize: 13, color: '#6b7280' },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginTop: 4,
+  },
+  emptyDesc: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.lg,
+    padding: 15,
+    gap: 10,
+  },
+  cardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  exName: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  muscleLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.textSecondary,
+    letterSpacing: 0.7,
+    marginTop: 2,
+  },
+  pill: {
+    backgroundColor: colors.emberSoft,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: radii.pill,
+  },
+  pillText: { fontSize: 9, fontWeight: '800', color: colors.ember, letterSpacing: 0.6 },
+  desc: { fontSize: 13, color: colors.textSecondary, lineHeight: 19 },
+  videoBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    alignSelf: 'flex-start',
+    backgroundColor: colors.canvas,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: radii.pill,
+  },
+  videoLink: { fontSize: 12, fontWeight: '700', color: colors.ember },
 });

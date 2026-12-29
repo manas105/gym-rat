@@ -133,15 +133,20 @@ model User {
   isSuperAdmin    Boolean    @default(false)
   status          UserStatus @default(PENDING_VERIFICATION)
   emailVerifiedAt DateTime?
-  currentStreak   Int        @default(0)
-  longestStreak   Int        @default(0)
-  lastWorkoutDate DateTime?
-  deletedAt       DateTime?
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
+  currentStreak      Int       @default(0)
+  longestStreak      Int       @default(0)
+  lastWorkoutDate    DateTime?
+  weightUnit         String    @default("kg")
+  defaultRestSeconds Int       @default(60)
+  weeklyGoalDays     Int       @default(4)
+  fitnessGoal        String?
+  deletedAt          DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   gymMemberships       GymMembership[]
   personalSessions     PersonalWorkoutSession[]
+  personalRoutines     PersonalRoutine[]
   recordedPayments     Payment[]             @relation("PaymentRecordedBy")
   updatedPayments      Payment[]             @relation("PaymentUpdatedBy")
   processedRefunds     Refund[]              @relation("RefundProcessedBy")
@@ -410,10 +415,11 @@ model Exercise {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
-  gym              Gym?                  @relation(fields: [gymId], references: [id], onDelete: Restrict)
-  workoutExercises WorkoutExercise[]
-  exerciseLogs     ExerciseLog[]
-  personalLogs     PersonalExerciseLog[]
+  gym                      Gym?                      @relation(fields: [gymId], references: [id], onDelete: Restrict)
+  workoutExercises         WorkoutExercise[]
+  exerciseLogs             ExerciseLog[]
+  personalLogs             PersonalExerciseLog[]
+  personalRoutineExercises PersonalRoutineExercise[]
 
   @@index([gymId, muscleGroup])
 }
@@ -902,6 +908,8 @@ model PersonalExerciseLog {
   exerciseId           String
   exerciseNameSnapshot String
   setNumber            Int
+  setType              String   @default("WORKING")
+  rpe                  Int?
   weightKg             Decimal? @db.Decimal(6, 2)
   repsCompleted        Int?
   durationSeconds      Int?
@@ -911,5 +919,36 @@ model PersonalExerciseLog {
   exercise Exercise               @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
 
   @@index([sessionId, createdAt])
+  @@index([exerciseId])
+}
+
+model PersonalRoutine {
+  id          String   @id @default(uuid(7))
+  userId      String
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user      User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercises PersonalRoutineExercise[]
+
+  @@index([userId, createdAt])
+}
+
+model PersonalRoutineExercise {
+  id          String @id @default(uuid(7))
+  routineId   String
+  exerciseId  String
+  targetSets  Int    @default(3)
+  targetReps  Int?
+  restSeconds Int    @default(60)
+  order       Int
+
+  routine  PersonalRoutine @relation(fields: [routineId], references: [id], onDelete: Cascade)
+  exercise Exercise        @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+
+  @@unique([routineId, order])
+  @@index([routineId])
   @@index([exerciseId])
 }

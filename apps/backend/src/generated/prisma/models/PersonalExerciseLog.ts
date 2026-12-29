@@ -28,6 +28,7 @@ export type AggregatePersonalExerciseLog = {
 
 export type PersonalExerciseLogAvgAggregateOutputType = {
   setNumber: number | null
+  rpe: number | null
   weightKg: runtime.Decimal | null
   repsCompleted: number | null
   durationSeconds: number | null
@@ -35,6 +36,7 @@ export type PersonalExerciseLogAvgAggregateOutputType = {
 
 export type PersonalExerciseLogSumAggregateOutputType = {
   setNumber: number | null
+  rpe: number | null
   weightKg: runtime.Decimal | null
   repsCompleted: number | null
   durationSeconds: number | null
@@ -46,6 +48,8 @@ export type PersonalExerciseLogMinAggregateOutputType = {
   exerciseId: string | null
   exerciseNameSnapshot: string | null
   setNumber: number | null
+  setType: string | null
+  rpe: number | null
   weightKg: runtime.Decimal | null
   repsCompleted: number | null
   durationSeconds: number | null
@@ -58,6 +62,8 @@ export type PersonalExerciseLogMaxAggregateOutputType = {
   exerciseId: string | null
   exerciseNameSnapshot: string | null
   setNumber: number | null
+  setType: string | null
+  rpe: number | null
   weightKg: runtime.Decimal | null
   repsCompleted: number | null
   durationSeconds: number | null
@@ -70,6 +76,8 @@ export type PersonalExerciseLogCountAggregateOutputType = {
   exerciseId: number
   exerciseNameSnapshot: number
   setNumber: number
+  setType: number
+  rpe: number
   weightKg: number
   repsCompleted: number
   durationSeconds: number
@@ -80,6 +88,7 @@ export type PersonalExerciseLogCountAggregateOutputType = {
 
 export type PersonalExerciseLogAvgAggregateInputType = {
   setNumber?: true
+  rpe?: true
   weightKg?: true
   repsCompleted?: true
   durationSeconds?: true
@@ -87,6 +96,7 @@ export type PersonalExerciseLogAvgAggregateInputType = {
 
 export type PersonalExerciseLogSumAggregateInputType = {
   setNumber?: true
+  rpe?: true
   weightKg?: true
   repsCompleted?: true
   durationSeconds?: true
@@ -98,6 +108,8 @@ export type PersonalExerciseLogMinAggregateInputType = {
   exerciseId?: true
   exerciseNameSnapshot?: true
   setNumber?: true
+  setType?: true
+  rpe?: true
   weightKg?: true
   repsCompleted?: true
   durationSeconds?: true
@@ -110,6 +122,8 @@ export type PersonalExerciseLogMaxAggregateInputType = {
   exerciseId?: true
   exerciseNameSnapshot?: true
   setNumber?: true
+  setType?: true
+  rpe?: true
   weightKg?: true
   repsCompleted?: true
   durationSeconds?: true
@@ -122,6 +136,8 @@ export type PersonalExerciseLogCountAggregateInputType = {
   exerciseId?: true
   exerciseNameSnapshot?: true
   setNumber?: true
+  setType?: true
+  rpe?: true
   weightKg?: true
   repsCompleted?: true
   durationSeconds?: true
@@ -221,6 +237,8 @@ export type PersonalExerciseLogGroupByOutputType = {
   exerciseId: string
   exerciseNameSnapshot: string
   setNumber: number
+  setType: string
+  rpe: number | null
   weightKg: runtime.Decimal | null
   repsCompleted: number | null
   durationSeconds: number | null
@@ -256,6 +274,8 @@ export type PersonalExerciseLogWhereInput = {
   exerciseId?: Prisma.StringFilter<"PersonalExerciseLog"> | string
   exerciseNameSnapshot?: Prisma.StringFilter<"PersonalExerciseLog"> | string
   setNumber?: Prisma.IntFilter<"PersonalExerciseLog"> | number
+  setType?: Prisma.StringFilter<"PersonalExerciseLog"> | string
+  rpe?: Prisma.IntNullableFilter<"PersonalExerciseLog"> | number | null
   weightKg?: Prisma.DecimalNullableFilter<"PersonalExerciseLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: Prisma.IntNullableFilter<"PersonalExerciseLog"> | number | null
   durationSeconds?: Prisma.IntNullableFilter<"PersonalExerciseLog"> | number | null
@@ -270,6 +290,8 @@ export type PersonalExerciseLogOrderByWithRelationInput = {
   exerciseId?: Prisma.SortOrder
   exerciseNameSnapshot?: Prisma.SortOrder
   setNumber?: Prisma.SortOrder
+  setType?: Prisma.SortOrder
+  rpe?: Prisma.SortOrderInput | Prisma.SortOrder
   weightKg?: Prisma.SortOrderInput | Prisma.SortOrder
   repsCompleted?: Prisma.SortOrderInput | Prisma.SortOrder
   durationSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -287,6 +309,8 @@ export type PersonalExerciseLogWhereUniqueInput = Prisma.AtLeast<{
   exerciseId?: Prisma.StringFilter<"PersonalExerciseLog"> | string
   exerciseNameSnapshot?: Prisma.StringFilter<"PersonalExerciseLog"> | string
   setNumber?: Prisma.IntFilter<"PersonalExerciseLog"> | number
+  setType?: Prisma.StringFilter<"PersonalExerciseLog"> | string
+  rpe?: Prisma.IntNullableFilter<"PersonalExerciseLog"> | number | null
   weightKg?: Prisma.DecimalNullableFilter<"PersonalExerciseLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: Prisma.IntNullableFilter<"PersonalExerciseLog"> | number | null
   durationSeconds?: Prisma.IntNullableFilter<"PersonalExerciseLog"> | number | null
@@ -301,6 +325,8 @@ export type PersonalExerciseLogOrderByWithAggregationInput = {
   exerciseId?: Prisma.SortOrder
   exerciseNameSnapshot?: Prisma.SortOrder
   setNumber?: Prisma.SortOrder
+  setType?: Prisma.SortOrder
+  rpe?: Prisma.SortOrderInput | Prisma.SortOrder
   weightKg?: Prisma.SortOrderInput | Prisma.SortOrder
   repsCompleted?: Prisma.SortOrderInput | Prisma.SortOrder
   durationSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -321,6 +347,8 @@ export type PersonalExerciseLogScalarWhereWithAggregatesInput = {
   exerciseId?: Prisma.StringWithAggregatesFilter<"PersonalExerciseLog"> | string
   exerciseNameSnapshot?: Prisma.StringWithAggregatesFilter<"PersonalExerciseLog"> | string
   setNumber?: Prisma.IntWithAggregatesFilter<"PersonalExerciseLog"> | number
+  setType?: Prisma.StringWithAggregatesFilter<"PersonalExerciseLog"> | string
+  rpe?: Prisma.IntNullableWithAggregatesFilter<"PersonalExerciseLog"> | number | null
   weightKg?: Prisma.DecimalNullableWithAggregatesFilter<"PersonalExerciseLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: Prisma.IntNullableWithAggregatesFilter<"PersonalExerciseLog"> | number | null
   durationSeconds?: Prisma.IntNullableWithAggregatesFilter<"PersonalExerciseLog"> | number | null
@@ -331,6 +359,8 @@ export type PersonalExerciseLogCreateInput = {
   id?: string
   exerciseNameSnapshot: string
   setNumber: number
+  setType?: string
+  rpe?: number | null
   weightKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: number | null
   durationSeconds?: number | null
@@ -345,6 +375,8 @@ export type PersonalExerciseLogUncheckedCreateInput = {
   exerciseId: string
   exerciseNameSnapshot: string
   setNumber: number
+  setType?: string
+  rpe?: number | null
   weightKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: number | null
   durationSeconds?: number | null
@@ -355,6 +387,8 @@ export type PersonalExerciseLogUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   exerciseNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   setNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  setType?: Prisma.StringFieldUpdateOperationsInput | string
+  rpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   weightKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -369,6 +403,8 @@ export type PersonalExerciseLogUncheckedUpdateInput = {
   exerciseId?: Prisma.StringFieldUpdateOperationsInput | string
   exerciseNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   setNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  setType?: Prisma.StringFieldUpdateOperationsInput | string
+  rpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   weightKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -381,6 +417,8 @@ export type PersonalExerciseLogCreateManyInput = {
   exerciseId: string
   exerciseNameSnapshot: string
   setNumber: number
+  setType?: string
+  rpe?: number | null
   weightKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: number | null
   durationSeconds?: number | null
@@ -391,6 +429,8 @@ export type PersonalExerciseLogUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   exerciseNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   setNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  setType?: Prisma.StringFieldUpdateOperationsInput | string
+  rpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   weightKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -403,6 +443,8 @@ export type PersonalExerciseLogUncheckedUpdateManyInput = {
   exerciseId?: Prisma.StringFieldUpdateOperationsInput | string
   exerciseNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   setNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  setType?: Prisma.StringFieldUpdateOperationsInput | string
+  rpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   weightKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -425,6 +467,8 @@ export type PersonalExerciseLogCountOrderByAggregateInput = {
   exerciseId?: Prisma.SortOrder
   exerciseNameSnapshot?: Prisma.SortOrder
   setNumber?: Prisma.SortOrder
+  setType?: Prisma.SortOrder
+  rpe?: Prisma.SortOrder
   weightKg?: Prisma.SortOrder
   repsCompleted?: Prisma.SortOrder
   durationSeconds?: Prisma.SortOrder
@@ -433,6 +477,7 @@ export type PersonalExerciseLogCountOrderByAggregateInput = {
 
 export type PersonalExerciseLogAvgOrderByAggregateInput = {
   setNumber?: Prisma.SortOrder
+  rpe?: Prisma.SortOrder
   weightKg?: Prisma.SortOrder
   repsCompleted?: Prisma.SortOrder
   durationSeconds?: Prisma.SortOrder
@@ -444,6 +489,8 @@ export type PersonalExerciseLogMaxOrderByAggregateInput = {
   exerciseId?: Prisma.SortOrder
   exerciseNameSnapshot?: Prisma.SortOrder
   setNumber?: Prisma.SortOrder
+  setType?: Prisma.SortOrder
+  rpe?: Prisma.SortOrder
   weightKg?: Prisma.SortOrder
   repsCompleted?: Prisma.SortOrder
   durationSeconds?: Prisma.SortOrder
@@ -456,6 +503,8 @@ export type PersonalExerciseLogMinOrderByAggregateInput = {
   exerciseId?: Prisma.SortOrder
   exerciseNameSnapshot?: Prisma.SortOrder
   setNumber?: Prisma.SortOrder
+  setType?: Prisma.SortOrder
+  rpe?: Prisma.SortOrder
   weightKg?: Prisma.SortOrder
   repsCompleted?: Prisma.SortOrder
   durationSeconds?: Prisma.SortOrder
@@ -464,6 +513,7 @@ export type PersonalExerciseLogMinOrderByAggregateInput = {
 
 export type PersonalExerciseLogSumOrderByAggregateInput = {
   setNumber?: Prisma.SortOrder
+  rpe?: Prisma.SortOrder
   weightKg?: Prisma.SortOrder
   repsCompleted?: Prisma.SortOrder
   durationSeconds?: Prisma.SortOrder
@@ -557,6 +607,8 @@ export type PersonalExerciseLogCreateWithoutExerciseInput = {
   id?: string
   exerciseNameSnapshot: string
   setNumber: number
+  setType?: string
+  rpe?: number | null
   weightKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: number | null
   durationSeconds?: number | null
@@ -569,6 +621,8 @@ export type PersonalExerciseLogUncheckedCreateWithoutExerciseInput = {
   sessionId: string
   exerciseNameSnapshot: string
   setNumber: number
+  setType?: string
+  rpe?: number | null
   weightKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: number | null
   durationSeconds?: number | null
@@ -610,6 +664,8 @@ export type PersonalExerciseLogScalarWhereInput = {
   exerciseId?: Prisma.StringFilter<"PersonalExerciseLog"> | string
   exerciseNameSnapshot?: Prisma.StringFilter<"PersonalExerciseLog"> | string
   setNumber?: Prisma.IntFilter<"PersonalExerciseLog"> | number
+  setType?: Prisma.StringFilter<"PersonalExerciseLog"> | string
+  rpe?: Prisma.IntNullableFilter<"PersonalExerciseLog"> | number | null
   weightKg?: Prisma.DecimalNullableFilter<"PersonalExerciseLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: Prisma.IntNullableFilter<"PersonalExerciseLog"> | number | null
   durationSeconds?: Prisma.IntNullableFilter<"PersonalExerciseLog"> | number | null
@@ -620,6 +676,8 @@ export type PersonalExerciseLogCreateWithoutSessionInput = {
   id?: string
   exerciseNameSnapshot: string
   setNumber: number
+  setType?: string
+  rpe?: number | null
   weightKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: number | null
   durationSeconds?: number | null
@@ -632,6 +690,8 @@ export type PersonalExerciseLogUncheckedCreateWithoutSessionInput = {
   exerciseId: string
   exerciseNameSnapshot: string
   setNumber: number
+  setType?: string
+  rpe?: number | null
   weightKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: number | null
   durationSeconds?: number | null
@@ -669,6 +729,8 @@ export type PersonalExerciseLogCreateManyExerciseInput = {
   sessionId: string
   exerciseNameSnapshot: string
   setNumber: number
+  setType?: string
+  rpe?: number | null
   weightKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: number | null
   durationSeconds?: number | null
@@ -679,6 +741,8 @@ export type PersonalExerciseLogUpdateWithoutExerciseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   exerciseNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   setNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  setType?: Prisma.StringFieldUpdateOperationsInput | string
+  rpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   weightKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -691,6 +755,8 @@ export type PersonalExerciseLogUncheckedUpdateWithoutExerciseInput = {
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
   exerciseNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   setNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  setType?: Prisma.StringFieldUpdateOperationsInput | string
+  rpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   weightKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -702,6 +768,8 @@ export type PersonalExerciseLogUncheckedUpdateManyWithoutExerciseInput = {
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
   exerciseNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   setNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  setType?: Prisma.StringFieldUpdateOperationsInput | string
+  rpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   weightKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -713,6 +781,8 @@ export type PersonalExerciseLogCreateManySessionInput = {
   exerciseId: string
   exerciseNameSnapshot: string
   setNumber: number
+  setType?: string
+  rpe?: number | null
   weightKg?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: number | null
   durationSeconds?: number | null
@@ -723,6 +793,8 @@ export type PersonalExerciseLogUpdateWithoutSessionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   exerciseNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   setNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  setType?: Prisma.StringFieldUpdateOperationsInput | string
+  rpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   weightKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -735,6 +807,8 @@ export type PersonalExerciseLogUncheckedUpdateWithoutSessionInput = {
   exerciseId?: Prisma.StringFieldUpdateOperationsInput | string
   exerciseNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   setNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  setType?: Prisma.StringFieldUpdateOperationsInput | string
+  rpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   weightKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -746,6 +820,8 @@ export type PersonalExerciseLogUncheckedUpdateManyWithoutSessionInput = {
   exerciseId?: Prisma.StringFieldUpdateOperationsInput | string
   exerciseNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   setNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  setType?: Prisma.StringFieldUpdateOperationsInput | string
+  rpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   weightKg?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   repsCompleted?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -760,6 +836,8 @@ export type PersonalExerciseLogSelect<ExtArgs extends runtime.Types.Extensions.I
   exerciseId?: boolean
   exerciseNameSnapshot?: boolean
   setNumber?: boolean
+  setType?: boolean
+  rpe?: boolean
   weightKg?: boolean
   repsCompleted?: boolean
   durationSeconds?: boolean
@@ -774,6 +852,8 @@ export type PersonalExerciseLogSelectCreateManyAndReturn<ExtArgs extends runtime
   exerciseId?: boolean
   exerciseNameSnapshot?: boolean
   setNumber?: boolean
+  setType?: boolean
+  rpe?: boolean
   weightKg?: boolean
   repsCompleted?: boolean
   durationSeconds?: boolean
@@ -788,6 +868,8 @@ export type PersonalExerciseLogSelectUpdateManyAndReturn<ExtArgs extends runtime
   exerciseId?: boolean
   exerciseNameSnapshot?: boolean
   setNumber?: boolean
+  setType?: boolean
+  rpe?: boolean
   weightKg?: boolean
   repsCompleted?: boolean
   durationSeconds?: boolean
@@ -802,13 +884,15 @@ export type PersonalExerciseLogSelectScalar = {
   exerciseId?: boolean
   exerciseNameSnapshot?: boolean
   setNumber?: boolean
+  setType?: boolean
+  rpe?: boolean
   weightKg?: boolean
   repsCompleted?: boolean
   durationSeconds?: boolean
   createdAt?: boolean
 }
 
-export type PersonalExerciseLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "exerciseId" | "exerciseNameSnapshot" | "setNumber" | "weightKg" | "repsCompleted" | "durationSeconds" | "createdAt", ExtArgs["result"]["personalExerciseLog"]>
+export type PersonalExerciseLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "exerciseId" | "exerciseNameSnapshot" | "setNumber" | "setType" | "rpe" | "weightKg" | "repsCompleted" | "durationSeconds" | "createdAt", ExtArgs["result"]["personalExerciseLog"]>
 export type PersonalExerciseLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   session?: boolean | Prisma.PersonalWorkoutSessionDefaultArgs<ExtArgs>
   exercise?: boolean | Prisma.ExerciseDefaultArgs<ExtArgs>
@@ -834,6 +918,8 @@ export type $PersonalExerciseLogPayload<ExtArgs extends runtime.Types.Extensions
     exerciseId: string
     exerciseNameSnapshot: string
     setNumber: number
+    setType: string
+    rpe: number | null
     weightKg: runtime.Decimal | null
     repsCompleted: number | null
     durationSeconds: number | null
@@ -1268,6 +1354,8 @@ export interface PersonalExerciseLogFieldRefs {
   readonly exerciseId: Prisma.FieldRef<"PersonalExerciseLog", 'String'>
   readonly exerciseNameSnapshot: Prisma.FieldRef<"PersonalExerciseLog", 'String'>
   readonly setNumber: Prisma.FieldRef<"PersonalExerciseLog", 'Int'>
+  readonly setType: Prisma.FieldRef<"PersonalExerciseLog", 'String'>
+  readonly rpe: Prisma.FieldRef<"PersonalExerciseLog", 'Int'>
   readonly weightKg: Prisma.FieldRef<"PersonalExerciseLog", 'Decimal'>
   readonly repsCompleted: Prisma.FieldRef<"PersonalExerciseLog", 'Int'>
   readonly durationSeconds: Prisma.FieldRef<"PersonalExerciseLog", 'Int'>

@@ -210,6 +210,7 @@ export type ExerciseWhereInput = {
   workoutExercises?: Prisma.WorkoutExerciseListRelationFilter
   exerciseLogs?: Prisma.ExerciseLogListRelationFilter
   personalLogs?: Prisma.PersonalExerciseLogListRelationFilter
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseListRelationFilter
 }
 
 export type ExerciseOrderByWithRelationInput = {
@@ -225,6 +226,7 @@ export type ExerciseOrderByWithRelationInput = {
   workoutExercises?: Prisma.WorkoutExerciseOrderByRelationAggregateInput
   exerciseLogs?: Prisma.ExerciseLogOrderByRelationAggregateInput
   personalLogs?: Prisma.PersonalExerciseLogOrderByRelationAggregateInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseOrderByRelationAggregateInput
 }
 
 export type ExerciseWhereUniqueInput = Prisma.AtLeast<{
@@ -243,6 +245,7 @@ export type ExerciseWhereUniqueInput = Prisma.AtLeast<{
   workoutExercises?: Prisma.WorkoutExerciseListRelationFilter
   exerciseLogs?: Prisma.ExerciseLogListRelationFilter
   personalLogs?: Prisma.PersonalExerciseLogListRelationFilter
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseListRelationFilter
 }, "id">
 
 export type ExerciseOrderByWithAggregationInput = {
@@ -285,6 +288,7 @@ export type ExerciseCreateInput = {
   workoutExercises?: Prisma.WorkoutExerciseCreateNestedManyWithoutExerciseInput
   exerciseLogs?: Prisma.ExerciseLogCreateNestedManyWithoutExerciseInput
   personalLogs?: Prisma.PersonalExerciseLogCreateNestedManyWithoutExerciseInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseCreateNestedManyWithoutExerciseInput
 }
 
 export type ExerciseUncheckedCreateInput = {
@@ -299,6 +303,7 @@ export type ExerciseUncheckedCreateInput = {
   workoutExercises?: Prisma.WorkoutExerciseUncheckedCreateNestedManyWithoutExerciseInput
   exerciseLogs?: Prisma.ExerciseLogUncheckedCreateNestedManyWithoutExerciseInput
   personalLogs?: Prisma.PersonalExerciseLogUncheckedCreateNestedManyWithoutExerciseInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseUncheckedCreateNestedManyWithoutExerciseInput
 }
 
 export type ExerciseUpdateInput = {
@@ -313,6 +318,7 @@ export type ExerciseUpdateInput = {
   workoutExercises?: Prisma.WorkoutExerciseUpdateManyWithoutExerciseNestedInput
   exerciseLogs?: Prisma.ExerciseLogUpdateManyWithoutExerciseNestedInput
   personalLogs?: Prisma.PersonalExerciseLogUpdateManyWithoutExerciseNestedInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseUpdateManyWithoutExerciseNestedInput
 }
 
 export type ExerciseUncheckedUpdateInput = {
@@ -327,6 +333,7 @@ export type ExerciseUncheckedUpdateInput = {
   workoutExercises?: Prisma.WorkoutExerciseUncheckedUpdateManyWithoutExerciseNestedInput
   exerciseLogs?: Prisma.ExerciseLogUncheckedUpdateManyWithoutExerciseNestedInput
   personalLogs?: Prisma.PersonalExerciseLogUncheckedUpdateManyWithoutExerciseNestedInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseUncheckedUpdateManyWithoutExerciseNestedInput
 }
 
 export type ExerciseCreateManyInput = {
@@ -493,6 +500,20 @@ export type ExerciseUpdateOneRequiredWithoutPersonalLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ExerciseUpdateToOneWithWhereWithoutPersonalLogsInput, Prisma.ExerciseUpdateWithoutPersonalLogsInput>, Prisma.ExerciseUncheckedUpdateWithoutPersonalLogsInput>
 }
 
+export type ExerciseCreateNestedOneWithoutPersonalRoutineExercisesInput = {
+  create?: Prisma.XOR<Prisma.ExerciseCreateWithoutPersonalRoutineExercisesInput, Prisma.ExerciseUncheckedCreateWithoutPersonalRoutineExercisesInput>
+  connectOrCreate?: Prisma.ExerciseCreateOrConnectWithoutPersonalRoutineExercisesInput
+  connect?: Prisma.ExerciseWhereUniqueInput
+}
+
+export type ExerciseUpdateOneRequiredWithoutPersonalRoutineExercisesNestedInput = {
+  create?: Prisma.XOR<Prisma.ExerciseCreateWithoutPersonalRoutineExercisesInput, Prisma.ExerciseUncheckedCreateWithoutPersonalRoutineExercisesInput>
+  connectOrCreate?: Prisma.ExerciseCreateOrConnectWithoutPersonalRoutineExercisesInput
+  upsert?: Prisma.ExerciseUpsertWithoutPersonalRoutineExercisesInput
+  connect?: Prisma.ExerciseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ExerciseUpdateToOneWithWhereWithoutPersonalRoutineExercisesInput, Prisma.ExerciseUpdateWithoutPersonalRoutineExercisesInput>, Prisma.ExerciseUncheckedUpdateWithoutPersonalRoutineExercisesInput>
+}
+
 export type ExerciseCreateWithoutGymInput = {
   id?: string
   name: string
@@ -504,6 +525,7 @@ export type ExerciseCreateWithoutGymInput = {
   workoutExercises?: Prisma.WorkoutExerciseCreateNestedManyWithoutExerciseInput
   exerciseLogs?: Prisma.ExerciseLogCreateNestedManyWithoutExerciseInput
   personalLogs?: Prisma.PersonalExerciseLogCreateNestedManyWithoutExerciseInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseCreateNestedManyWithoutExerciseInput
 }
 
 export type ExerciseUncheckedCreateWithoutGymInput = {
@@ -517,6 +539,7 @@ export type ExerciseUncheckedCreateWithoutGymInput = {
   workoutExercises?: Prisma.WorkoutExerciseUncheckedCreateNestedManyWithoutExerciseInput
   exerciseLogs?: Prisma.ExerciseLogUncheckedCreateNestedManyWithoutExerciseInput
   personalLogs?: Prisma.PersonalExerciseLogUncheckedCreateNestedManyWithoutExerciseInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseUncheckedCreateNestedManyWithoutExerciseInput
 }
 
 export type ExerciseCreateOrConnectWithoutGymInput = {
@@ -570,6 +593,7 @@ export type ExerciseCreateWithoutWorkoutExercisesInput = {
   gym?: Prisma.GymCreateNestedOneWithoutExercisesInput
   exerciseLogs?: Prisma.ExerciseLogCreateNestedManyWithoutExerciseInput
   personalLogs?: Prisma.PersonalExerciseLogCreateNestedManyWithoutExerciseInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseCreateNestedManyWithoutExerciseInput
 }
 
 export type ExerciseUncheckedCreateWithoutWorkoutExercisesInput = {
@@ -583,6 +607,7 @@ export type ExerciseUncheckedCreateWithoutWorkoutExercisesInput = {
   updatedAt?: Date | string
   exerciseLogs?: Prisma.ExerciseLogUncheckedCreateNestedManyWithoutExerciseInput
   personalLogs?: Prisma.PersonalExerciseLogUncheckedCreateNestedManyWithoutExerciseInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseUncheckedCreateNestedManyWithoutExerciseInput
 }
 
 export type ExerciseCreateOrConnectWithoutWorkoutExercisesInput = {
@@ -612,6 +637,7 @@ export type ExerciseUpdateWithoutWorkoutExercisesInput = {
   gym?: Prisma.GymUpdateOneWithoutExercisesNestedInput
   exerciseLogs?: Prisma.ExerciseLogUpdateManyWithoutExerciseNestedInput
   personalLogs?: Prisma.PersonalExerciseLogUpdateManyWithoutExerciseNestedInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseUpdateManyWithoutExerciseNestedInput
 }
 
 export type ExerciseUncheckedUpdateWithoutWorkoutExercisesInput = {
@@ -625,6 +651,7 @@ export type ExerciseUncheckedUpdateWithoutWorkoutExercisesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   exerciseLogs?: Prisma.ExerciseLogUncheckedUpdateManyWithoutExerciseNestedInput
   personalLogs?: Prisma.PersonalExerciseLogUncheckedUpdateManyWithoutExerciseNestedInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseUncheckedUpdateManyWithoutExerciseNestedInput
 }
 
 export type ExerciseCreateWithoutExerciseLogsInput = {
@@ -638,6 +665,7 @@ export type ExerciseCreateWithoutExerciseLogsInput = {
   gym?: Prisma.GymCreateNestedOneWithoutExercisesInput
   workoutExercises?: Prisma.WorkoutExerciseCreateNestedManyWithoutExerciseInput
   personalLogs?: Prisma.PersonalExerciseLogCreateNestedManyWithoutExerciseInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseCreateNestedManyWithoutExerciseInput
 }
 
 export type ExerciseUncheckedCreateWithoutExerciseLogsInput = {
@@ -651,6 +679,7 @@ export type ExerciseUncheckedCreateWithoutExerciseLogsInput = {
   updatedAt?: Date | string
   workoutExercises?: Prisma.WorkoutExerciseUncheckedCreateNestedManyWithoutExerciseInput
   personalLogs?: Prisma.PersonalExerciseLogUncheckedCreateNestedManyWithoutExerciseInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseUncheckedCreateNestedManyWithoutExerciseInput
 }
 
 export type ExerciseCreateOrConnectWithoutExerciseLogsInput = {
@@ -680,6 +709,7 @@ export type ExerciseUpdateWithoutExerciseLogsInput = {
   gym?: Prisma.GymUpdateOneWithoutExercisesNestedInput
   workoutExercises?: Prisma.WorkoutExerciseUpdateManyWithoutExerciseNestedInput
   personalLogs?: Prisma.PersonalExerciseLogUpdateManyWithoutExerciseNestedInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseUpdateManyWithoutExerciseNestedInput
 }
 
 export type ExerciseUncheckedUpdateWithoutExerciseLogsInput = {
@@ -693,6 +723,7 @@ export type ExerciseUncheckedUpdateWithoutExerciseLogsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workoutExercises?: Prisma.WorkoutExerciseUncheckedUpdateManyWithoutExerciseNestedInput
   personalLogs?: Prisma.PersonalExerciseLogUncheckedUpdateManyWithoutExerciseNestedInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseUncheckedUpdateManyWithoutExerciseNestedInput
 }
 
 export type ExerciseCreateWithoutPersonalLogsInput = {
@@ -706,6 +737,7 @@ export type ExerciseCreateWithoutPersonalLogsInput = {
   gym?: Prisma.GymCreateNestedOneWithoutExercisesInput
   workoutExercises?: Prisma.WorkoutExerciseCreateNestedManyWithoutExerciseInput
   exerciseLogs?: Prisma.ExerciseLogCreateNestedManyWithoutExerciseInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseCreateNestedManyWithoutExerciseInput
 }
 
 export type ExerciseUncheckedCreateWithoutPersonalLogsInput = {
@@ -719,6 +751,7 @@ export type ExerciseUncheckedCreateWithoutPersonalLogsInput = {
   updatedAt?: Date | string
   workoutExercises?: Prisma.WorkoutExerciseUncheckedCreateNestedManyWithoutExerciseInput
   exerciseLogs?: Prisma.ExerciseLogUncheckedCreateNestedManyWithoutExerciseInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseUncheckedCreateNestedManyWithoutExerciseInput
 }
 
 export type ExerciseCreateOrConnectWithoutPersonalLogsInput = {
@@ -748,6 +781,7 @@ export type ExerciseUpdateWithoutPersonalLogsInput = {
   gym?: Prisma.GymUpdateOneWithoutExercisesNestedInput
   workoutExercises?: Prisma.WorkoutExerciseUpdateManyWithoutExerciseNestedInput
   exerciseLogs?: Prisma.ExerciseLogUpdateManyWithoutExerciseNestedInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseUpdateManyWithoutExerciseNestedInput
 }
 
 export type ExerciseUncheckedUpdateWithoutPersonalLogsInput = {
@@ -761,6 +795,79 @@ export type ExerciseUncheckedUpdateWithoutPersonalLogsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workoutExercises?: Prisma.WorkoutExerciseUncheckedUpdateManyWithoutExerciseNestedInput
   exerciseLogs?: Prisma.ExerciseLogUncheckedUpdateManyWithoutExerciseNestedInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseUncheckedUpdateManyWithoutExerciseNestedInput
+}
+
+export type ExerciseCreateWithoutPersonalRoutineExercisesInput = {
+  id?: string
+  name: string
+  muscleGroup: $Enums.MuscleGroup
+  description?: string | null
+  guideVideoUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  gym?: Prisma.GymCreateNestedOneWithoutExercisesInput
+  workoutExercises?: Prisma.WorkoutExerciseCreateNestedManyWithoutExerciseInput
+  exerciseLogs?: Prisma.ExerciseLogCreateNestedManyWithoutExerciseInput
+  personalLogs?: Prisma.PersonalExerciseLogCreateNestedManyWithoutExerciseInput
+}
+
+export type ExerciseUncheckedCreateWithoutPersonalRoutineExercisesInput = {
+  id?: string
+  gymId?: string | null
+  name: string
+  muscleGroup: $Enums.MuscleGroup
+  description?: string | null
+  guideVideoUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  workoutExercises?: Prisma.WorkoutExerciseUncheckedCreateNestedManyWithoutExerciseInput
+  exerciseLogs?: Prisma.ExerciseLogUncheckedCreateNestedManyWithoutExerciseInput
+  personalLogs?: Prisma.PersonalExerciseLogUncheckedCreateNestedManyWithoutExerciseInput
+}
+
+export type ExerciseCreateOrConnectWithoutPersonalRoutineExercisesInput = {
+  where: Prisma.ExerciseWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExerciseCreateWithoutPersonalRoutineExercisesInput, Prisma.ExerciseUncheckedCreateWithoutPersonalRoutineExercisesInput>
+}
+
+export type ExerciseUpsertWithoutPersonalRoutineExercisesInput = {
+  update: Prisma.XOR<Prisma.ExerciseUpdateWithoutPersonalRoutineExercisesInput, Prisma.ExerciseUncheckedUpdateWithoutPersonalRoutineExercisesInput>
+  create: Prisma.XOR<Prisma.ExerciseCreateWithoutPersonalRoutineExercisesInput, Prisma.ExerciseUncheckedCreateWithoutPersonalRoutineExercisesInput>
+  where?: Prisma.ExerciseWhereInput
+}
+
+export type ExerciseUpdateToOneWithWhereWithoutPersonalRoutineExercisesInput = {
+  where?: Prisma.ExerciseWhereInput
+  data: Prisma.XOR<Prisma.ExerciseUpdateWithoutPersonalRoutineExercisesInput, Prisma.ExerciseUncheckedUpdateWithoutPersonalRoutineExercisesInput>
+}
+
+export type ExerciseUpdateWithoutPersonalRoutineExercisesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  muscleGroup?: Prisma.EnumMuscleGroupFieldUpdateOperationsInput | $Enums.MuscleGroup
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guideVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  gym?: Prisma.GymUpdateOneWithoutExercisesNestedInput
+  workoutExercises?: Prisma.WorkoutExerciseUpdateManyWithoutExerciseNestedInput
+  exerciseLogs?: Prisma.ExerciseLogUpdateManyWithoutExerciseNestedInput
+  personalLogs?: Prisma.PersonalExerciseLogUpdateManyWithoutExerciseNestedInput
+}
+
+export type ExerciseUncheckedUpdateWithoutPersonalRoutineExercisesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  gymId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  muscleGroup?: Prisma.EnumMuscleGroupFieldUpdateOperationsInput | $Enums.MuscleGroup
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guideVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workoutExercises?: Prisma.WorkoutExerciseUncheckedUpdateManyWithoutExerciseNestedInput
+  exerciseLogs?: Prisma.ExerciseLogUncheckedUpdateManyWithoutExerciseNestedInput
+  personalLogs?: Prisma.PersonalExerciseLogUncheckedUpdateManyWithoutExerciseNestedInput
 }
 
 export type ExerciseCreateManyGymInput = {
@@ -784,6 +891,7 @@ export type ExerciseUpdateWithoutGymInput = {
   workoutExercises?: Prisma.WorkoutExerciseUpdateManyWithoutExerciseNestedInput
   exerciseLogs?: Prisma.ExerciseLogUpdateManyWithoutExerciseNestedInput
   personalLogs?: Prisma.PersonalExerciseLogUpdateManyWithoutExerciseNestedInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseUpdateManyWithoutExerciseNestedInput
 }
 
 export type ExerciseUncheckedUpdateWithoutGymInput = {
@@ -797,6 +905,7 @@ export type ExerciseUncheckedUpdateWithoutGymInput = {
   workoutExercises?: Prisma.WorkoutExerciseUncheckedUpdateManyWithoutExerciseNestedInput
   exerciseLogs?: Prisma.ExerciseLogUncheckedUpdateManyWithoutExerciseNestedInput
   personalLogs?: Prisma.PersonalExerciseLogUncheckedUpdateManyWithoutExerciseNestedInput
+  personalRoutineExercises?: Prisma.PersonalRoutineExerciseUncheckedUpdateManyWithoutExerciseNestedInput
 }
 
 export type ExerciseUncheckedUpdateManyWithoutGymInput = {
@@ -818,12 +927,14 @@ export type ExerciseCountOutputType = {
   workoutExercises: number
   exerciseLogs: number
   personalLogs: number
+  personalRoutineExercises: number
 }
 
 export type ExerciseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   workoutExercises?: boolean | ExerciseCountOutputTypeCountWorkoutExercisesArgs
   exerciseLogs?: boolean | ExerciseCountOutputTypeCountExerciseLogsArgs
   personalLogs?: boolean | ExerciseCountOutputTypeCountPersonalLogsArgs
+  personalRoutineExercises?: boolean | ExerciseCountOutputTypeCountPersonalRoutineExercisesArgs
 }
 
 /**
@@ -857,6 +968,13 @@ export type ExerciseCountOutputTypeCountPersonalLogsArgs<ExtArgs extends runtime
   where?: Prisma.PersonalExerciseLogWhereInput
 }
 
+/**
+ * ExerciseCountOutputType without action
+ */
+export type ExerciseCountOutputTypeCountPersonalRoutineExercisesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PersonalRoutineExerciseWhereInput
+}
+
 
 export type ExerciseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -871,6 +989,7 @@ export type ExerciseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   workoutExercises?: boolean | Prisma.Exercise$workoutExercisesArgs<ExtArgs>
   exerciseLogs?: boolean | Prisma.Exercise$exerciseLogsArgs<ExtArgs>
   personalLogs?: boolean | Prisma.Exercise$personalLogsArgs<ExtArgs>
+  personalRoutineExercises?: boolean | Prisma.Exercise$personalRoutineExercisesArgs<ExtArgs>
   _count?: boolean | Prisma.ExerciseCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["exercise"]>
 
@@ -915,6 +1034,7 @@ export type ExerciseInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   workoutExercises?: boolean | Prisma.Exercise$workoutExercisesArgs<ExtArgs>
   exerciseLogs?: boolean | Prisma.Exercise$exerciseLogsArgs<ExtArgs>
   personalLogs?: boolean | Prisma.Exercise$personalLogsArgs<ExtArgs>
+  personalRoutineExercises?: boolean | Prisma.Exercise$personalRoutineExercisesArgs<ExtArgs>
   _count?: boolean | Prisma.ExerciseCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ExerciseIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -931,6 +1051,7 @@ export type $ExercisePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     workoutExercises: Prisma.$WorkoutExercisePayload<ExtArgs>[]
     exerciseLogs: Prisma.$ExerciseLogPayload<ExtArgs>[]
     personalLogs: Prisma.$PersonalExerciseLogPayload<ExtArgs>[]
+    personalRoutineExercises: Prisma.$PersonalRoutineExercisePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1339,6 +1460,7 @@ export interface Prisma__ExerciseClient<T, Null = never, ExtArgs extends runtime
   workoutExercises<T extends Prisma.Exercise$workoutExercisesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Exercise$workoutExercisesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkoutExercisePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   exerciseLogs<T extends Prisma.Exercise$exerciseLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Exercise$exerciseLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExerciseLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   personalLogs<T extends Prisma.Exercise$personalLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Exercise$personalLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PersonalExerciseLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  personalRoutineExercises<T extends Prisma.Exercise$personalRoutineExercisesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Exercise$personalRoutineExercisesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PersonalRoutineExercisePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1865,6 +1987,30 @@ export type Exercise$personalLogsArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.PersonalExerciseLogScalarFieldEnum | Prisma.PersonalExerciseLogScalarFieldEnum[]
+}
+
+/**
+ * Exercise.personalRoutineExercises
+ */
+export type Exercise$personalRoutineExercisesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PersonalRoutineExercise
+   */
+  select?: Prisma.PersonalRoutineExerciseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PersonalRoutineExercise
+   */
+  omit?: Prisma.PersonalRoutineExerciseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PersonalRoutineExerciseInclude<ExtArgs> | null
+  where?: Prisma.PersonalRoutineExerciseWhereInput
+  orderBy?: Prisma.PersonalRoutineExerciseOrderByWithRelationInput | Prisma.PersonalRoutineExerciseOrderByWithRelationInput[]
+  cursor?: Prisma.PersonalRoutineExerciseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PersonalRoutineExerciseScalarFieldEnum | Prisma.PersonalRoutineExerciseScalarFieldEnum[]
 }
 
 /**
