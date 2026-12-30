@@ -5,12 +5,12 @@ import { GymRolesGuard } from '../auth/gym-roles.guard';
 import { GymRoles } from '../auth/gym-roles.decorator';
 import { GymRole } from '../generated/prisma/client';
 
+@UseGuards(JwtAuthGuard, GymRolesGuard)
 @Controller('api/gyms/:gymId/branches')
 export class BranchesController {
   constructor(private readonly branchesService: BranchesService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard, GymRolesGuard)
   @GymRoles(GymRole.OWNER, GymRole.MANAGER)
   async create(
     @Param('gymId') gymId: string,
@@ -21,11 +21,17 @@ export class BranchesController {
   }
 
   @Get()
+  @GymRoles(GymRole.OWNER, GymRole.MANAGER, GymRole.TRAINER)
   async findAll(@Param('gymId') gymId: string) {
     return this.branchesService.getGymBranches(gymId);
   }
+
   @Get(':branchId')
-async findOne(@Param('branchId') branchId: string) {
-  return this.branchesService.getBranchById(branchId);
-}
+  @GymRoles(GymRole.OWNER, GymRole.MANAGER, GymRole.TRAINER)
+  async findOne(
+    @Param('gymId') gymId: string,
+    @Param('branchId') branchId: string,
+  ) {
+    return this.branchesService.getBranchById(gymId, branchId);
+  }
 }

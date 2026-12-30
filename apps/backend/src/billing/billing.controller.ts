@@ -62,6 +62,7 @@ export class BillingController {
   @GymRoles(GymRole.OWNER, GymRole.MANAGER)
   @Post('invoices/:feeId/payments')
   recordPayment(
+    @Param('branchId') branchId: string,
     @Param('feeId') feeId: string,
     @Req() req: any,
     @Body()
@@ -74,16 +75,47 @@ export class BillingController {
       notes?: string;
     },
   ) {
-    return this.billingService.recordPayment(feeId, req.user.id, body);
+    return this.billingService.recordPayment(branchId, feeId, req.user.id, body);
+  }
+
+  @GymRoles(GymRole.OWNER, GymRole.MANAGER)
+  @Post('invoices/:feeId/razorpay-order')
+  createRazorpayOrder(
+    @Param('branchId') branchId: string,
+    @Param('feeId') feeId: string,
+  ) {
+    return this.billingService.createRazorpayOrder(branchId, feeId);
+  }
+
+  @GymRoles(GymRole.OWNER, GymRole.MANAGER)
+  @Post('invoices/:feeId/razorpay-verify')
+  verifyRazorpayPayment(
+    @Param('branchId') branchId: string,
+    @Param('feeId') feeId: string,
+    @Req() req: any,
+    @Body()
+    body: {
+      razorpayOrderId: string;
+      razorpayPaymentId: string;
+      razorpaySignature: string;
+    },
+  ) {
+    return this.billingService.verifyRazorpayCheckoutPayment(
+      branchId,
+      feeId,
+      req.user.id,
+      body,
+    );
   }
 
   @GymRoles(GymRole.OWNER, GymRole.MANAGER)
   @Post('payments/:paymentId/refunds')
   issueRefund(
+    @Param('branchId') branchId: string,
     @Param('paymentId') paymentId: string,
     @Req() req: any,
     @Body() body: { amount: number; reason: string; providerRefundId?: string },
   ) {
-    return this.billingService.issueRefund(paymentId, req.user.id, body);
+    return this.billingService.issueRefund(branchId, paymentId, req.user.id, body);
   }
 }

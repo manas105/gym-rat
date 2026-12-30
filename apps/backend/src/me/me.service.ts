@@ -9,6 +9,7 @@ import {
   MuscleGroup,
   SessionStatus,
 } from '../generated/prisma/client';
+import { STARTER_ROUTINE_TEMPLATES } from './routine-templates';
 
 const ALLOWED_SET_TYPES = new Set(['WORKING', 'WARMUP', 'DROP', 'FAILURE']);
 const ALLOWED_UNITS = new Set(['kg', 'lb']);
@@ -290,6 +291,53 @@ export class MeService {
     };
   }
 
+  async getRoutineTemplates() {
+    const allNames = Array.from(
+      new Set(
+        STARTER_ROUTINE_TEMPLATES.flatMap((t) =>
+          t.exercises.map((e) => e.name),
+        ),
+      ),
+    );
+
+    const dbExercises = await this.prisma.exercise.findMany({
+      where: {
+        gymId: null,
+        name: { in: allNames },
+      },
+      select: { id: true, name: true, muscleGroup: true },
+    });
+
+    const byName = new Map(dbExercises.map((e) => [e.name, e]));
+
+    return STARTER_ROUTINE_TEMPLATES.map((tpl) => {
+      const exercises = tpl.exercises
+        .map((item, idx) => {
+          const match = byName.get(item.name);
+          if (!match) return null;
+          return {
+            exerciseId: match.id,
+            name: match.name,
+            muscleGroup: match.muscleGroup,
+            targetSets: item.targetSets,
+            targetReps: item.targetReps,
+            restSeconds: item.restSeconds,
+            order: idx + 1,
+          };
+        })
+        .filter((e): e is NonNullable<typeof e> => e !== null);
+
+      return {
+        key: tpl.key,
+        name: tpl.name,
+        focus: tpl.focus,
+        level: tpl.level,
+        estimatedMinutes: tpl.estimatedMinutes,
+        exercises,
+      };
+    });
+  }
+
   async getRoutines(userId: string) {
     return this.prisma.personalRoutine.findMany({
       where: { userId },
@@ -304,6 +352,123 @@ export class MeService {
           },
         },
       },
+    });
+  }
+
+  async getRoutineById(userId: string, routineId: string) {
+    const routine = await this.prisma.personalRoutine.findFirst({
+      where: { id: routineId, userId },
+      include: {
+        exercises: {
+          orderBy: { order: 'asc' },
+          include: {
+            exercise: {
+              select: { id: true, name: true, muscleGroup: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!routine) {
+      throw new NotFoundException('Routine not found');
+    }
+
+    return routine;
+  }
+
+  async updateRoutine(
+    userId: string,
+    routineId: string,
+    data: {
+      name?: string;
+      description?: string;
+      exercises?: {
+        exerciseId: string;
+        targetSets?: number;
+        targetReps?: number;
+        restSeconds?: number;
+      }[];
+    },
+  ) {
+    const existing = await this.prisma.personalRoutine.findFirst({
+      where: { id: routineId, userId },
+      select: { id: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('Routine not found');
+    }
+
+    const name = data.name?.trim();
+    if (data.name !== undefined && !name) {
+      throw new BadRequestException('Routine name cannot be empty');
+    }
+
+    if (data.exercises) {
+      if (!Array.isArray(data.exercises) || data.exercises.length === 0) {
+        throw new BadRequestException(
+          'Add at least one exercise to the routine',
+        );
+      }
+
+      const exerciseIds = Array.from(
+        new Set(data.exercises.map((e) => e.exerciseId)),
+      );
+      const found = await this.prisma.exercise.findMany({
+        where: { id: { in: exerciseIds } },
+        select: { id: true },
+      });
+
+      if (found.length !== exerciseIds.length) {
+        throw new BadRequestException('One or more exercises do not exist');
+      }
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      if (data.exercises) {
+        await tx.personalRoutineExercise.deleteMany({
+          where: { routineId },
+        });
+      }
+
+      return tx.personalRoutine.update({
+        where: { id: routineId },
+        data: {
+          ...(name ? { name } : {}),
+          ...(data.description !== undefined
+            ? { description: data.description.trim() || null }
+            : {}),
+          ...(data.exercises
+            ? {
+                exercises: {
+                  create: data.exercises.map((ex, idx) => ({
+                    exerciseId: ex.exerciseId,
+                    targetSets:
+                      ex.targetSets && ex.targetSets > 0 ? ex.targetSets : 3,
+                    targetReps:
+                      ex.targetReps && ex.targetReps > 0 ? ex.targetReps : 10,
+                    restSeconds:
+                      ex.restSeconds && ex.restSeconds >= 15
+                        ? ex.restSeconds
+                        : 60,
+                    order: idx + 1,
+                  })),
+                },
+              }
+            : {}),
+        },
+        include: {
+          exercises: {
+            orderBy: { order: 'asc' },
+            include: {
+              exercise: {
+                select: { id: true, name: true, muscleGroup: true },
+              },
+            },
+          },
+        },
+      });
     });
   }
 

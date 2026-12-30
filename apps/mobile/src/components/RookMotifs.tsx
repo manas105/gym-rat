@@ -67,7 +67,6 @@ export function PlateIcon({
           borderRadius: size / 2,
           backgroundColor: palette.outer,
           borderWidth: variant === 'outline' ? 1.5 : 0,
-          borderStyle: variant === 'outline' ? 'dashed' : 'solid',
           borderColor: palette.mid,
         },
       ]}

@@ -27,9 +27,9 @@ export class BranchesService {
     });
   }
 
-  async getBranchById(branchId: string) {
-  return this.prisma.branch.findFirst({
-    where: { id: branchId, deletedAt: null },
-  });
-}
+  async getBranchById(gymId: string, branchId: string) {
+    return this.prisma.branch.findFirst({
+      where: { id: branchId, gymId, deletedAt: null },
+    });
+  }
 }

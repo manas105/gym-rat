@@ -185,9 +185,16 @@ export default function MemberWorkoutPage() {
 
     return (
       <div className="min-h-screen bg-gray-50 p-4 max-w-md mx-auto space-y-6">
-        <header className="pt-4">
-          <p className="text-xs uppercase tracking-wider text-gray-500 font-semibold">GYM rat</p>
-          <h1 className="text-2xl font-bold">{activePlan?.name || 'Your Workout Plan'}</h1>
+        <header className="pt-4 flex items-center gap-3">
+          <img
+            src="/logo.png"
+            alt="GYM RAT"
+            className="h-10 w-10 object-contain shrink-0"
+          />
+          <div className="min-w-0">
+            <p className="text-xs uppercase tracking-wider text-gray-500 font-semibold">GYM RAT</p>
+            <h1 className="text-2xl font-bold truncate">{activePlan?.name || 'Your Workout Plan'}</h1>
+          </div>
         </header>
 
         {loadingPlan && <p className="text-gray-500">Loading your plan...</p>}

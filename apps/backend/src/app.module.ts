@@ -15,9 +15,10 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { AuditModule } from './audit/audit.module';
 import { JobsModule } from './jobs/jobs.module';
 import { MeModule } from './me/me.module';
+import { OwnerModule } from './owner/owner.module';
 
 @Module({
-  imports: [GymsModule, MachinesModule, PrismaModule, UsersModule, BranchesModule, ExercisesModule, WorkoutsModule, SessionsModule, AuthModule, BillingModule, ScheduleModule.forRoot(), AuditModule, JobsModule, MeModule],
+  imports: [GymsModule, MachinesModule, PrismaModule, UsersModule, BranchesModule, ExercisesModule, WorkoutsModule, SessionsModule, AuthModule, BillingModule, ScheduleModule.forRoot(), AuditModule, JobsModule, MeModule, OwnerModule],
   controllers: [AppController],
   providers: [AppService],
 })

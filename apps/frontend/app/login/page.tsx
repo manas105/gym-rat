@@ -13,6 +13,7 @@ type LoginResponse = {
     isSuperAdmin: boolean;
     memberships: {
       gymId: string;
+      gym?: { id: string; name: string; branches?: { id: string; name: string }[] };
       roles: { role: string; branchId: string | null }[];
       memberProfiles: { id: string; branchId: string }[];
       trainerAssignments: { id: string; branchId: string }[];
@@ -41,22 +42,25 @@ export default function LoginPage() {
       setAuthSession(data.accessToken, data.user);
 
       // Role-based redirect
-      if (data.user.isSuperAdmin) {
-        router.push('/admin/gyms');
-        return;
-      }
-
-      const primaryMembership = data.user.memberships?.[0];
-      const trainerBranchId = primaryMembership?.trainerAssignments?.[0]?.branchId;
-      const managerBranchId = primaryMembership?.roles?.find((r) => r.branchId)?.branchId;
+      const user = data.user;
+      const primaryMembership = user.memberships?.[0];
+      const isOwner = primaryMembership?.roles?.some((r) => r.role === 'OWNER');
+      const branchId =
+        primaryMembership?.trainerAssignments?.[0]?.branchId ??
+        primaryMembership?.roles?.find((r) => r.branchId)?.branchId ??
+        primaryMembership?.gym?.branches?.[0]?.id;
       const memberProfileId = primaryMembership?.memberProfiles?.[0]?.id;
 
-      if (trainerBranchId || managerBranchId) {
-        router.push(`/admin/branches/${trainerBranchId || managerBranchId}`);
+      if (user.isSuperAdmin) {
+        router.replace('/admin/gyms');
+      } else if (isOwner && primaryMembership?.gymId) {
+        router.replace(`/admin/owner?gymId=${primaryMembership.gymId}`);
+      } else if (branchId) {
+        router.replace(`/admin/branches/${branchId}`);
       } else if (memberProfileId) {
-        router.push(`/workout/${memberProfileId}`);
+        router.replace(`/workout/${memberProfileId}`);
       } else {
-        router.push('/admin/gyms');
+        setError('No active branch or member profile is assigned to this account yet.');
       }
     } catch (err) {
       setError((err as Error).message);
@@ -68,9 +72,13 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <div className="bg-white border rounded-2xl p-8 max-w-sm w-full shadow-sm space-y-6">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-blue-600">GYM rat</p>
-          <h1 className="text-2xl font-bold mt-1">Sign in</h1>
+        <div className="text-center space-y-2">
+          <img
+            src="/logo.png"
+            alt="GYM RAT"
+            className="w-28 h-28 mx-auto object-contain"
+          />
+          <h1 className="text-2xl font-bold text-gray-900">Sign in</h1>
         </div>
 
         {error && (

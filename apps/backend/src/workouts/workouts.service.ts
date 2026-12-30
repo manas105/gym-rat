@@ -1,5 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { GymRole, MembershipAccountStatus } from '../generated/prisma/client';
 
 @Injectable()
 export class WorkoutsService {
@@ -161,7 +162,55 @@ export class WorkoutsService {
     });
   }
 
-  async getMemberActivePlan(memberId: string) {
+  async getMemberActivePlan(
+    memberId: string,
+    actor: { id: string; isSuperAdmin?: boolean },
+  ) {
+    const member = await this.prisma.memberProfile.findFirst({
+      where: { id: memberId, deletedAt: null },
+      select: {
+        id: true,
+        gymId: true,
+        branchId: true,
+        gymMembership: { select: { userId: true } },
+      },
+    });
+
+    if (!member) {
+      throw new NotFoundException('Member not found');
+    }
+
+    if (!actor.isSuperAdmin && member.gymMembership.userId !== actor.id) {
+      const staffMembership = await this.prisma.gymMembership.findFirst({
+        where: {
+          userId: actor.id,
+          gymId: member.gymId,
+          status: MembershipAccountStatus.ACTIVE,
+        },
+        include: {
+          roles: true,
+          trainerAssignments: {
+            where: { isActive: true, branchId: member.branchId },
+            select: { id: true },
+          },
+        },
+      });
+
+      const isAuthorizedStaff =
+        staffMembership?.roles.some(
+          (r) =>
+            r.role === GymRole.OWNER ||
+            (r.role === GymRole.MANAGER &&
+              (r.branchId === null || r.branchId === member.branchId)),
+        ) ||
+        (staffMembership?.roles.some((r) => r.role === GymRole.TRAINER) &&
+          (staffMembership?.trainerAssignments.length ?? 0) > 0);
+
+      if (!isAuthorizedStaff) {
+        throw new ForbiddenException('Insufficient permissions to view this plan');
+      }
+    }
+
     return this.prisma.workoutPlan.findFirst({
       where: {
         memberId,

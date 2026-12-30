@@ -13,13 +13,20 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { apiFetch } from '../../../lib/api';
+import { ExerciseThumb } from '../../components/ExerciseThumb';
 import {
   BarbellVisual,
   EmberHeroCard,
   PlateIcon,
 } from '../../components/RookMotifs';
 import { colors, radii, tabularNum } from '../../theme';
-import { formatVolume, formatWeight, type WeightUnit } from '../../utils/units';
+import {
+  formatDayMonth,
+  formatDayNumber,
+  formatVolume,
+  formatWeight,
+  type WeightUnit,
+} from '../../utils/units';
 
 type ExerciseDetailResponse = {
   exercise: {
@@ -108,13 +115,22 @@ export default function ExerciseDetailScreen() {
         </View>
 
         <EmberHeroCard intensity="normal">
-          <View style={styles.heroBadge}>
-            <Text style={styles.heroBadgeText}>EXERCISE GUIDE</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <ExerciseThumb
+              muscleGroup={exercise.muscleGroup}
+              size={64}
+              borderRadius={16}
+            />
+            <View style={{ flex: 1, gap: 6 }}>
+              <View style={styles.heroBadge}>
+                <Text style={styles.heroBadgeText}>EXERCISE GUIDE</Text>
+              </View>
+              <Text style={styles.heroTitle}>{exercise.name}</Text>
+              <Text style={styles.heroMeta}>
+                {totalSetsLogged} total sets logged
+              </Text>
+            </View>
           </View>
-          <Text style={styles.heroTitle}>{exercise.name}</Text>
-          <Text style={styles.heroMeta}>
-            {totalSetsLogged} total sets logged
-          </Text>
           {exercise.guideVideoUrl && (
             <Pressable
               style={styles.watchBtn}
@@ -200,9 +216,7 @@ export default function ExerciseDetailScreen() {
                       />
                     </View>
                     <Text style={styles.chartLabel}>
-                      {new Date(h.date).toLocaleDateString('en-IN', {
-                        day: 'numeric',
-                      })}
+                      {formatDayNumber(h.date)}
                     </Text>
                   </View>
                 );
@@ -223,11 +237,8 @@ export default function ExerciseDetailScreen() {
                     {h.title}
                   </Text>
                   <Text style={[styles.histSub, tabularNum]}>
-                    {new Date(h.date).toLocaleDateString('en-IN', {
-                      day: 'numeric',
-                      month: 'short',
-                    })}{' '}
-                    · {h.sets} sets · Top {formatWeight(h.topWeightKg, unit)}
+                    {formatDayMonth(h.date)} · {h.sets} sets · Top{' '}
+                    {formatWeight(h.topWeightKg, unit)}
                     {h.topReps ? ` × ${h.topReps}` : ''}
                   </Text>
                 </View>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -16,8 +17,10 @@ import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { apiFetch, getAccessToken, setAuthSession } from '../../lib/api';
-import { EmberHeroCard, PillButton, PlateIcon } from '../components/RookMotifs';
+import { EmberHeroCard, PillButton } from '../components/RookMotifs';
 import { colors, radii } from '../theme';
+
+const BRAND_LOGO = require('../../assets/logo.png');
 
 export default function AuthScreen() {
   const router = useRouter();
@@ -37,12 +40,8 @@ export default function AuthScreen() {
         return;
       }
 
-      try {
-        await apiFetch('/me/profile');
-        if (active) router.replace('/(tabs)');
-      } catch {
-        if (active) setCheckingSession(false);
-      }
+      // Open immediately from cached session; API 401 handling validates in background
+      if (active) router.replace('/(tabs)');
     })();
 
     return () => {
@@ -87,13 +86,17 @@ export default function AuthScreen() {
         <StatusBar style="light" />
         <EmberHeroCard intensity="strong" style={styles.splashGlow}>
           <View style={styles.splashInner}>
-            <PlateIcon size={64} variant="white" />
-            <Text style={styles.splashBrand}>GYM RAT</Text>
+            <Image
+              source={BRAND_LOGO}
+              style={styles.splashLogo}
+              resizeMode="contain"
+              accessibilityLabel="GYM RAT logo"
+            />
             <Text style={styles.splashTagline}>STRENGTH TRAINING LOG</Text>
             <ActivityIndicator
               size="small"
               color={colors.heroText}
-              style={{ marginTop: 20 }}
+              style={{ marginTop: 18 }}
             />
           </View>
         </EmberHeroCard>
@@ -115,12 +118,16 @@ export default function AuthScreen() {
           {/* Dark Ember Editorial Hero */}
           <EmberHeroCard intensity="normal" style={styles.hero}>
             <View style={styles.heroTopRow}>
-              <PlateIcon size={40} variant="ember" />
+              <Image
+                source={BRAND_LOGO}
+                style={styles.heroLogo}
+                resizeMode="contain"
+                accessibilityLabel="GYM RAT logo"
+              />
               <View style={styles.heroBadge}>
                 <Text style={styles.heroBadgeText}>STRENGTH LOG</Text>
               </View>
             </View>
-            <Text style={styles.heroTitle}>GYM RAT</Text>
             <Text style={styles.heroSubtitle}>
               Precision logging, live gym floor routing, streaks, and PRs.
             </Text>
@@ -274,12 +281,9 @@ const styles = StyleSheet.create({
     paddingVertical: 140,
     gap: 10,
   },
-  splashBrand: {
-    fontSize: 30,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: 1.5,
-    marginTop: 8,
+  splashLogo: {
+    width: 220,
+    height: 220,
   },
   splashTagline: {
     fontSize: 11,
@@ -301,9 +305,13 @@ const styles = StyleSheet.create({
   },
   heroTopRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
-    marginBottom: 20,
+    marginBottom: 8,
+  },
+  heroLogo: {
+    width: 108,
+    height: 108,
   },
   heroBadge: {
     backgroundColor: colors.ember,

@@ -107,13 +107,14 @@ export default function MemberWorkoutScreen() {
     enabled: !!memberId && !sessionId,
   });
 
-  // 2. Poll live floor routing every 5 seconds while in a session
+  // 2. Poll live floor routing every 10 seconds while active (pauses in background via focusManager)
   const { data: routed, isLoading: loadingRoute } =
     useQuery<RoutedSessionResponse>({
       queryKey: ['session-route', sessionId],
       queryFn: () => apiFetch(`/sessions/${sessionId}/route`),
       enabled: !!sessionId,
-      refetchInterval: 5000,
+      refetchInterval: 10000,
+      refetchIntervalInBackground: false,
     });
 
   // 3. Start session

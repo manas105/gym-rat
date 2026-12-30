@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -13,7 +14,7 @@ import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { apiFetch, clearAuthSession } from '../../../lib/api';
+import { apiFetch, clearAuthSession, getStoredUser } from '../../../lib/api';
 import { EmberHeroCard, PlateIcon } from '../../components/RookMotifs';
 import { colors, radii, tabularNum } from '../../theme';
 
@@ -22,6 +23,21 @@ const REST_OPTIONS = [60, 90, 120, 180];
 export default function ProfileTab() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const [ownerGymId, setOwnerGymId] = useState<string | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const user = await getStoredUser<any>();
+      const ownerMembership = user?.memberships?.find((m: any) =>
+        m.roles?.some((r: any) => r.role === 'OWNER'),
+      );
+      if (ownerMembership?.gymId) {
+        setOwnerGymId(ownerMembership.gymId);
+      } else if (user?.isSuperAdmin && user?.memberships?.[0]?.gymId) {
+        setOwnerGymId(user.memberships[0].gymId);
+      }
+    })();
+  }, []);
 
   const { data: profile } = useQuery({
     queryKey: ['me-profile'],
@@ -123,6 +139,23 @@ export default function ProfileTab() {
             </View>
           </View>
         </EmberHeroCard>
+
+        {/* Owner Command Center (visible only to gym OWNER / Super Admin) */}
+        {ownerGymId && (
+          <Pressable
+            style={styles.ownerCard}
+            onPress={() => router.push(`/owner?gymId=${ownerGymId}` as any)}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={styles.ownerEyebrow}>OWNER ACCESS</Text>
+              <Text style={styles.ownerTitle}>Owner Command Center</Text>
+              <Text style={styles.ownerSub}>
+                Revenue, dues, branches, and staff overview
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color="#FFFFFF" />
+          </Pressable>
+        )}
 
         {/* Units & Training Preferences (Persisted) */}
         <View style={styles.card}>
@@ -280,7 +313,28 @@ export default function ProfileTab() {
 
           <Pressable
             style={styles.menuRow}
-            onPress={() => router.push('/routines/new')}
+            onPress={() => router.push('/routines/templates' as any)}
+          >
+            <View style={styles.menuIcon}>
+              <Ionicons
+                name="layers-outline"
+                size={18}
+                color={colors.textPrimary}
+              />
+            </View>
+            <Text style={styles.menuLabel}>Workout templates</Text>
+            <Ionicons
+              name="chevron-forward"
+              size={16}
+              color={colors.textMuted}
+            />
+          </Pressable>
+
+          <View style={styles.menuDivider} />
+
+          <Pressable
+            style={styles.menuRow}
+            onPress={() => router.push('/routines/new' as any)}
           >
             <View style={styles.menuIcon}>
               <Ionicons
@@ -332,6 +386,33 @@ export default function ProfileTab() {
 }
 
 const styles = StyleSheet.create({
+  ownerCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.heroBase,
+    borderRadius: radii.lg,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: colors.ember,
+  },
+  ownerEyebrow: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 1.4,
+    color: colors.emberBright,
+  },
+  ownerTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    marginTop: 2,
+  },
+  ownerSub: {
+    fontSize: 12,
+    color: colors.heroMuted,
+    marginTop: 2,
+  },
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: 18, gap: 16, paddingBottom: 112 },
   header: { gap: 2 },

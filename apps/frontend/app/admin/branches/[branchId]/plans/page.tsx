@@ -75,14 +75,12 @@ export default function WorkoutPlanBuilderPage() {
   });
 
   const createPlanMutation = useMutation({
-    mutationFn: () => {
-      const storedUser = JSON.parse(localStorage.getItem('gymrat_user') || '{}');
-      return apiFetch(`/branches/${branchId}/workout-plans`, {
+    mutationFn: () =>
+      apiFetch(`/branches/${branchId}/workout-plans`, {
         method: 'POST',
         body: JSON.stringify({
           memberId,
           trainerAssignmentId,
-          createdById: storedUser.id,
           name: planName,
           publishImmediately: true,
           days: [
@@ -101,8 +99,7 @@ export default function WorkoutPlanBuilderPage() {
             },
           ],
         }),
-      });
-    },
+      }),
     onSuccess: () => {
       setStatusMsg('Workout plan published! The member can now start it live.');
       setPlanName('');

@@ -15,6 +15,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { apiFetch } from '../../../lib/api';
+import { ExerciseThumb } from '../../components/ExerciseThumb';
 import { PlateIcon } from '../../components/RookMotifs';
 import { colors, radii, tabularNum } from '../../theme';
 
@@ -35,6 +36,7 @@ const MUSCLES = [
   'ARMS',
   'CORE',
   'CARDIO',
+  'FULL_BODY',
 ];
 
 export default function GuidesTab() {
@@ -42,14 +44,23 @@ export default function GuidesTab() {
   const [search, setSearch] = useState('');
   const [muscle, setMuscle] = useState('ALL');
 
-  const { data: exercises = [], isLoading } = useQuery<Exercise[]>({
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery<Exercise[]>({
     queryKey: ['me-exercises'],
     queryFn: () => apiFetch('/me/exercises'),
   });
 
+  const exercises = Array.isArray(data) ? data : [];
   const filtered = exercises.filter((ex) => {
-    const matchesMuscle = muscle === 'ALL' || ex.muscleGroup === muscle;
-    const matchesSearch = ex.name
+    const mg = ex?.muscleGroup ?? '';
+    const name = ex?.name ?? '';
+    const matchesMuscle = muscle === 'ALL' || mg === muscle;
+    const matchesSearch = name
       .toLowerCase()
       .includes(search.trim().toLowerCase());
     return matchesMuscle && matchesSearch;
@@ -62,7 +73,6 @@ export default function GuidesTab() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
         <View style={styles.header}>
           <Text style={styles.eyebrow}>LIBRARY</Text>
           <View style={styles.titleRow}>
@@ -75,7 +85,6 @@ export default function GuidesTab() {
           </View>
         </View>
 
-        {/* Pill Search Bar */}
         <View style={styles.searchRow}>
           <Ionicons
             name="search-outline"
@@ -100,7 +109,6 @@ export default function GuidesTab() {
           )}
         </View>
 
-        {/* Muscle Filter Pills */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {MUSCLES.map((m) => {
@@ -116,7 +124,9 @@ export default function GuidesTab() {
                   >
                     {m === 'ALL'
                       ? 'All'
-                      : m.charAt(0) + m.slice(1).toLowerCase()}
+                      : m === 'FULL_BODY'
+                        ? 'Full Body'
+                        : m.charAt(0) + m.slice(1).toLowerCase()}
                   </Text>
                 </Pressable>
               );
@@ -131,7 +141,20 @@ export default function GuidesTab() {
           />
         )}
 
-        {!isLoading && filtered.length === 0 && (
+        {isError && !isLoading && (
+          <View style={styles.emptyCard}>
+            <PlateIcon size={50} variant="outline" />
+            <Text style={styles.emptyTitle}>Could not load exercises</Text>
+            <Text style={styles.emptyDesc}>
+              {(error as Error)?.message || 'Check your connection and retry.'}
+            </Text>
+            <Pressable style={styles.retryBtn} onPress={() => refetch()}>
+              <Text style={styles.retryText}>Retry</Text>
+            </Pressable>
+          </View>
+        )}
+
+        {!isLoading && !isError && filtered.length === 0 && (
           <View style={styles.emptyCard}>
             <PlateIcon size={54} variant="outline" />
             <Text style={styles.emptyTitle}>No matches found</Text>
@@ -146,10 +169,10 @@ export default function GuidesTab() {
             <Pressable
               key={ex.id}
               style={styles.card}
-              onPress={() => router.push(`/exercise/${ex.id}`)}
+              onPress={() => router.push(`/exercise/${ex.id}` as any)}
             >
               <View style={styles.cardTop}>
-                <PlateIcon size={38} variant="dark" />
+                <ExerciseThumb muscleGroup={ex.muscleGroup} size={44} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.exName}>{ex.name}</Text>
                   <Text style={styles.muscleLabel}>{ex.muscleGroup}</Text>
@@ -169,7 +192,7 @@ export default function GuidesTab() {
                   'Control the eccentric phase and maintain strict form throughout the movement.'}
               </Text>
 
-              {ex.guideVideoUrl && (
+              {Boolean(ex.guideVideoUrl) && (
                 <Pressable
                   style={styles.videoBtn}
                   onPress={() => Linking.openURL(ex.guideVideoUrl!)}
@@ -261,6 +284,14 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     textAlign: 'center',
   },
+  retryBtn: {
+    marginTop: 4,
+    backgroundColor: colors.buttonDark,
+    paddingHorizontal: 18,
+    paddingVertical: 9,
+    borderRadius: radii.pill,
+  },
+  retryText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radii.lg,

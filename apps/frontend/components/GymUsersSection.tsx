@@ -2,42 +2,32 @@
 
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { api } from '@/lib/api';
 
 type User = {
   id: string;
   name: string;
   email: string;
-  role: 'TRAINER' | 'MEMBER';
+  type: 'TRAINER' | 'MEMBER';
 };
 
-export default function GymUsersSection({ gymId }: { gymId: string }) {
+export default function GymUsersSection({ gymId: branchId }: { gymId: string }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<'TRAINER' | 'MEMBER'>('MEMBER');
   const queryClient = useQueryClient();
 
   const { data: users, isLoading } = useQuery<User[]>({
-    queryKey: ['users', gymId],
-    queryFn: async () => {
-      const res = await fetch(`http://localhost:3000/api/gyms/${gymId}/users`);
-      if (!res.ok) throw new Error('Failed to load users');
-      return res.json();
-    },
-    enabled: !!gymId,
+    queryKey: ['users', branchId],
+    queryFn: () => api.branches.users<User[]>(branchId),
+    enabled: !!branchId,
   });
 
   const addUserMutation = useMutation({
-    mutationFn: async (payload: { name: string; email: string; role: 'TRAINER' | 'MEMBER' }) => {
-      const res = await fetch(`http://localhost:3000/api/gyms/${gymId}/users`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) throw new Error('Failed to add user');
-      return res.json();
-    },
+    mutationFn: (payload: { name: string; email: string; type: 'TRAINER' | 'MEMBER' }) =>
+      api.branches.addUser(branchId, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['users', gymId] });
+      queryClient.invalidateQueries({ queryKey: ['users', branchId] });
       setName('');
       setEmail('');
     },
@@ -45,7 +35,7 @@ export default function GymUsersSection({ gymId }: { gymId: string }) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    addUserMutation.mutate({ name: name.trim(), email: email.trim(), role });
+    addUserMutation.mutate({ name: name.trim(), email: email.trim(), type: role });
   };
 
   return (
@@ -97,7 +87,7 @@ export default function GymUsersSection({ gymId }: { gymId: string }) {
                 <p className="text-sm text-gray-500">{user.email}</p>
               </div>
               <span className="text-xs font-semibold px-2.5 py-1 rounded bg-gray-100">
-                {user.role}
+                {user.type}
               </span>
             </li>
           ))}

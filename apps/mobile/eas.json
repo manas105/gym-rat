@@ -12,6 +12,13 @@
             "env": {
                 "EXPO_PUBLIC_API_URL": "https://gym-rat-zizb.onrender.com/api"
             }
+        },
+        "production": {
+            "channel": "production",
+            "autoIncrement": true,
+            "env": {
+                "EXPO_PUBLIC_API_URL": "https://gym-rat-zizb.onrender.com/api"
+            }
         }
     }
 }

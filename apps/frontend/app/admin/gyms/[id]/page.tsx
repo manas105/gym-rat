@@ -3,6 +3,7 @@
 import { Suspense, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { api } from '@/lib/api';
 
 type Machine = {
   id: string;
@@ -11,33 +12,24 @@ type Machine = {
 };
 
 function GymEquipmentContent() {
-  const { id: gymId } = useParams<{ id: string }>();
+  const { id: branchId } = useParams<{ id: string }>();
   const [machineName, setMachineName] = useState('');
   const [quantity, setQuantity] = useState(1);
   const queryClient = useQueryClient();
 
-  // Fetch all equipment for this gym
+  // Fetch all equipment for this branch
   const { data: machines, isLoading } = useQuery<Machine[]>({
-    queryKey: ['machines', gymId],
-    queryFn: async () => {
-      const res = await fetch(`http://localhost:3000/api/gyms/${gymId}/machines`);
-      return res.json();
-    },
-    enabled: !!gymId,
+    queryKey: ['machines', branchId],
+    queryFn: () => api.branches.machines<Machine[]>(branchId),
+    enabled: !!branchId,
   });
 
   // Add new equipment
   const addMutation = useMutation({
-    mutationFn: async (payload: { name: string; quantity: number }) => {
-      const res = await fetch(`http://localhost:3000/api/gyms/${gymId}/machines`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      return res.json();
-    },
+    mutationFn: (payload: { name: string; quantity: number }) =>
+      api.branches.addMachines(branchId, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['machines', gymId] });
+      queryClient.invalidateQueries({ queryKey: ['machines', branchId] });
       setMachineName('');
       setQuantity(1);
     },
@@ -45,16 +37,10 @@ function GymEquipmentContent() {
 
   // Update machine status (e.g., mark Out of Order)
   const statusMutation = useMutation({
-    mutationFn: async ({ machineId, status }: { machineId: string; status: Machine['status'] }) => {
-      const res = await fetch(`http://localhost:3000/api/machines/${machineId}/status`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
-      });
-      return res.json();
-    },
+    mutationFn: ({ machineId, status }: { machineId: string; status: Machine['status'] }) =>
+      api.machines.updateStatus(machineId, status),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['machines', gymId] });
+      queryClient.invalidateQueries({ queryKey: ['machines', branchId] });
     },
   });
 

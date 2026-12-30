@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { payInvoiceWithRazorpay } from '@/lib/razorpay';
 
 type MembershipPlan = {
   id: string;
@@ -196,6 +197,15 @@ export default function BranchBillingPage() {
       setRefundAmount('');
       setRefundReason('');
       setFeedback({ type: 'ok', text: 'Refund processed and ledger reconciled.' });
+    },
+    onError: (err: Error) => setFeedback({ type: 'err', text: err.message }),
+  });
+
+  const razorpayMutation = useMutation({
+    mutationFn: (feeId: string) => payInvoiceWithRazorpay(branchId, feeId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['billing-invoices', branchId] });
+      setFeedback({ type: 'ok', text: 'Razorpay payment verified and invoice updated.' });
     },
     onError: (err: Error) => setFeedback({ type: 'err', text: err.message }),
   });
@@ -479,15 +489,28 @@ export default function BranchBillingPage() {
                           </button>
                         </form>
                       ) : (
-                        <button
-                          onClick={() => {
-                            setPayingFeeId(inv.id);
-                            setPayAmount(String(remaining));
-                          }}
-                          className="text-xs font-medium text-blue-600 hover:underline"
-                        >
-                          + Record Payment (₹{remaining.toLocaleString('en-IN')} remaining)
-                        </button>
+                        <div className="flex flex-wrap items-center gap-4">
+                          <button
+                            onClick={() => {
+                              setPayingFeeId(inv.id);
+                              setPayAmount(String(remaining));
+                            }}
+                            className="text-xs font-medium text-blue-600 hover:underline"
+                          >
+                            + Record Payment (₹{remaining.toLocaleString('en-IN')} remaining)
+                          </button>
+                          <button
+                            type="button"
+                            disabled={razorpayMutation.isPending}
+                            onClick={() => {
+                              setFeedback(null);
+                              razorpayMutation.mutate(inv.id);
+                            }}
+                            className="text-xs font-medium bg-indigo-600 text-white px-3 py-1.5 rounded hover:bg-indigo-700 disabled:opacity-50"
+                          >
+                            {razorpayMutation.isPending ? 'Opening Checkout...' : 'Pay Online (Razorpay)'}
+                          </button>
+                        </div>
                       )}
                     </div>
                   )}

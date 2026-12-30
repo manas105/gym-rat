@@ -1,7 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radii, shadows } from '../../theme';
 
 type TabRouteName = 'index' | 'guides' | 'progress' | 'profile';
@@ -24,8 +23,23 @@ const TAB_META: Record<
   profile: { label: 'Profile', icon: 'person-outline', activeIcon: 'person' },
 };
 
-function FloatingPillTabBar({ state, navigation }: any) {
-  const insets = useSafeAreaInsets();
+function FloatingPillTabBar({
+  state,
+  emitter,
+  navigateToTab,
+  insets,
+}: {
+  state: { index: number; routes: { key: string; name: string }[] };
+  emitter: {
+    emit: (options: {
+      type: 'tabPress';
+      target: string;
+      canPreventDefault: true;
+    }) => { defaultPrevented: boolean };
+  };
+  navigateToTab: (routeKey: string) => void;
+  insets: { bottom: number };
+}) {
   const bottomOffset = Math.max(insets.bottom, 12);
 
   return (
@@ -34,19 +48,19 @@ function FloatingPillTabBar({ state, navigation }: any) {
       style={[styles.barOuter, { paddingBottom: bottomOffset }]}
     >
       <View style={styles.barCapsule}>
-        {state.routes.map((route: any, index: number) => {
+        {state.routes.map((route, index) => {
           const isFocused = state.index === index;
           const meta = TAB_META[route.name as TabRouteName];
           if (!meta) return null;
 
           const onPress = () => {
-            const event = navigation.emit({
+            const event = emitter.emit({
               type: 'tabPress',
               target: route.key,
               canPreventDefault: true,
             });
             if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name);
+              navigateToTab(route.key);
             }
           };
 
@@ -80,7 +94,11 @@ export default function TabsLayout() {
   return (
     <Tabs
       tabBar={(props) => <FloatingPillTabBar {...props} />}
-      screenOptions={{ headerShown: false }}
+      screenOptions={{
+        headerShown: false,
+        sceneStyle: { backgroundColor: colors.canvas },
+        animation: 'none',
+      }}
     >
       <Tabs.Screen name="index" options={{ title: 'Train' }} />
       <Tabs.Screen name="guides" options={{ title: 'Guides' }} />

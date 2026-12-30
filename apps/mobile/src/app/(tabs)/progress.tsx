@@ -15,7 +15,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { apiFetch } from '../../../lib/api';
 import { EmberHeroCard, PlateIcon } from '../../components/RookMotifs';
 import { colors, radii, tabularNum } from '../../theme';
-import { formatVolume, formatWeight, type WeightUnit } from '../../utils/units';
+import {
+  formatDayNumber,
+  formatMonthYear,
+  formatVolume,
+  formatWeekdayShort,
+  formatWeight,
+  type WeightUnit,
+} from '../../utils/units';
 
 type ProgressData = {
   streak: { currentStreak: number; longestStreak: number };
@@ -68,7 +75,13 @@ export default function ProgressTab() {
   });
   const unit: WeightUnit = profile?.weightUnit === 'lb' ? 'lb' : 'kg';
 
-  const { data, isLoading } = useQuery<ProgressData>({
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery<ProgressData>({
     queryKey: ['me-progress'],
     queryFn: () => apiFetch('/me/progress'),
   });
@@ -82,25 +95,57 @@ export default function ProgressTab() {
     );
   }
 
-  const recent = data?.recentSessions ?? [];
-  const totalRecentVolume = recent.reduce((acc, s) => acc + s.totalVolumeKg, 0);
+  if (isError) {
+    return (
+      <SafeAreaView style={styles.centered}>
+        <StatusBar style="dark" />
+        <PlateIcon size={50} variant="outline" />
+        <Text style={[styles.sectionTitle, { marginTop: 10 }]}>
+          Could not load progress
+        </Text>
+        <Text style={[styles.muted, { marginTop: 4 }]}>
+          {(error as Error)?.message || 'Check your connection and try again.'}
+        </Text>
+        <Pressable
+          style={[styles.calcBtn, { marginTop: 14, backgroundColor: colors.buttonDark }]}
+          onPress={() => refetch()}
+        >
+          <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 13 }}>
+            Retry
+          </Text>
+        </Pressable>
+      </SafeAreaView>
+    );
+  }
+
+  const recent = Array.isArray(data?.recentSessions) ? data.recentSessions : [];
+  const personalRecords = Array.isArray(data?.personalRecords)
+    ? data.personalRecords
+    : [];
+  const totalRecentVolume = recent.reduce(
+    (acc, s) => acc + (Number(s?.totalVolumeKg) || 0),
+    0,
+  );
   const chartBars = [...recent].slice(0, 6).reverse();
-  const maxVol = Math.max(1, ...chartBars.map((s) => s.totalVolumeKg));
-  const muscleBreakdown = data?.muscleBreakdown ?? [];
+  const maxVol = Math.max(
+    1,
+    ...chartBars.map((s) => Number(s?.totalVolumeKg) || 0),
+  );
+  const muscleBreakdown = Array.isArray(data?.muscleBreakdown)
+    ? data.muscleBreakdown
+    : [];
   const readiness = data?.readiness;
 
-  // Build current month calendar grid
+  // Build current month calendar grid (pure JS, no Intl dependency)
   const now = new Date();
   const year = now.getFullYear();
   const month = now.getMonth();
-  const monthName = now.toLocaleDateString('en-IN', {
-    month: 'long',
-    year: 'numeric',
-  });
+  const monthName = formatMonthYear(year, month);
   const firstDayJs = new Date(year, month, 1).getDay(); // 0=Sun
   const leadingBlanks = firstDayJs === 0 ? 6 : firstDayJs - 1;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const calMap = new Map((data?.calendarDays ?? []).map((d) => [d.date, d]));
+  const calList = Array.isArray(data?.calendarDays) ? data.calendarDays : [];
+  const calMap = new Map(calList.map((d) => [d.date, d]));
 
   const monthCells: (null | {
     day: number;
@@ -136,7 +181,7 @@ export default function ProgressTab() {
           </View>
           <Pressable
             style={styles.calcBtn}
-            onPress={() => router.push('/calculator')}
+            onPress={() => router.push('/calculator' as any)}
           >
             <Ionicons
               name="calculator-outline"
@@ -270,7 +315,7 @@ export default function ProgressTab() {
               <View style={styles.statBox}>
                 <Text style={styles.statLabel}>BEST STREAK</Text>
                 <Text style={[styles.statVal, tabularNum, { color: colors.ember }]}>
-                  {data?.streak.longestStreak ?? 0}d
+                  {data?.streak?.longestStreak ?? 0}d
                 </Text>
               </View>
             </View>
@@ -322,9 +367,7 @@ export default function ProgressTab() {
                             isLatest && { color: '#FFFFFF', fontWeight: '700' },
                           ]}
                         >
-                          {new Date(s.startedAt).toLocaleDateString('en-IN', {
-                            day: 'numeric',
-                          })}
+                          {formatDayNumber(s.startedAt)}
                         </Text>
                       </View>
                     );
@@ -392,19 +435,19 @@ export default function ProgressTab() {
                 <Text
                   style={[styles.statVal, tabularNum, { color: colors.ember }]}
                 >
-                  {data?.streak.currentStreak ?? 0}d
+                  {data?.streak?.currentStreak ?? 0}d
                 </Text>
               </View>
               <View style={styles.statBox}>
                 <Text style={styles.statLabel}>BEST</Text>
                 <Text style={[styles.statVal, tabularNum]}>
-                  {data?.streak.longestStreak ?? 0}d
+                  {data?.streak?.longestStreak ?? 0}d
                 </Text>
               </View>
               <View style={styles.statBox}>
                 <Text style={styles.statLabel}>PRs</Text>
                 <Text style={[styles.statVal, tabularNum]}>
-                  {data?.personalRecords.length ?? 0}
+                  {personalRecords.length}
                 </Text>
               </View>
             </View>
@@ -424,7 +467,7 @@ export default function ProgressTab() {
                         style={[
                           styles.meterFill,
                           {
-                            width: `${Math.max(4, m.percent)}%`,
+                            width: `${Math.max(4, Math.min(100, Number(m.percent) || 0))}%`,
                             backgroundColor:
                               idx === 0 ? colors.ember : colors.buttonDark,
                           },
@@ -444,11 +487,11 @@ export default function ProgressTab() {
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>Personal records</Text>
                 <Text style={[styles.sectionMeta, tabularNum]}>
-                  {data?.personalRecords.length ?? 0} lifts
+                  {personalRecords.length} lifts
                 </Text>
               </View>
 
-              {!data?.personalRecords.length ? (
+              {!personalRecords.length ? (
                 <View style={styles.emptyCard}>
                   <PlateIcon size={48} variant="outline" />
                   <Text style={styles.muted}>
@@ -457,7 +500,7 @@ export default function ProgressTab() {
                 </View>
               ) : (
                 <View style={styles.prGrid}>
-                  {data.personalRecords.map((pr, idx) => (
+                  {personalRecords.map((pr, idx) => (
                     <View key={pr.exerciseName} style={styles.prCard}>
                       <View style={styles.prCardTop}>
                         <PlateIcon
@@ -478,8 +521,10 @@ export default function ProgressTab() {
                         {pr.exerciseName}
                       </Text>
                       <Text style={[styles.prReps, tabularNum]}>
-                        {pr.reps ? `${pr.reps} reps` : 'Best'} · 1RM{' '}
-                        {formatWeight(pr.estimated1RM, unit)}
+                        {pr.reps ? `${pr.reps} reps` : 'Best'}
+                        {pr.estimated1RM
+                          ? ` · 1RM ${formatWeight(pr.estimated1RM, unit)}`
+                          : ''}
                       </Text>
                     </View>
                   ))}
@@ -503,13 +548,8 @@ export default function ProgressTab() {
                 </View>
               ) : (
                 recent.map((s) => {
-                  const dt = new Date(s.startedAt);
-                  const dayNum = dt.toLocaleDateString('en-IN', {
-                    day: 'numeric',
-                  });
-                  const weekday = dt
-                    .toLocaleDateString('en-IN', { weekday: 'short' })
-                    .toUpperCase();
+                  const dayNum = formatDayNumber(s.startedAt);
+                  const weekday = formatWeekdayShort(s.startedAt);
                   return (
                     <View key={s.id} style={styles.row}>
                       <View style={styles.dateBadge}>

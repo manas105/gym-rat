@@ -49,7 +49,8 @@ export class GymRolesGuard implements CanActivate {
     let gymId: string | undefined = req.params?.gymId;
     let branchId: string | undefined = req.params?.branchId;
 
-    if (!gymId && req.params?.id) {
+    const path = (context.switchToHttp().getRequest<{ path?: string; url?: string }>().path ?? '');
+    if (!gymId && req.params?.id && path.includes('/machines/')) {
       const machine = await this.prisma.machine.findFirst({
         where: { id: req.params.id },
         select: { gymId: true, branchId: true },
@@ -86,6 +87,7 @@ export class GymRolesGuard implements CanActivate {
         status: MembershipAccountStatus.ACTIVE,
       },
       include: {
+        gym: { select: { operationalStatus: true } },
         roles: true,
         trainerAssignments: {
           where: { isActive: true },
@@ -96,6 +98,12 @@ export class GymRolesGuard implements CanActivate {
 
     if (!membership) {
       throw new ForbiddenException('No active membership in this gym');
+    }
+
+    if (membership.gym.operationalStatus !== 'ACTIVE') {
+      throw new ForbiddenException(
+        `This gym account is currently ${membership.gym.operationalStatus.toLowerCase()}`,
+      );
     }
 
     // 3. Evaluate required roles against tenant & branch scope

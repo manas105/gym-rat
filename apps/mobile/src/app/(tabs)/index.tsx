@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  AppState,
   Modal,
   Pressable,
   ScrollView,
@@ -18,6 +19,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { apiFetch } from '../../../lib/api';
+import { ExerciseThumb } from '../../components/ExerciseThumb';
 import {
   BarbellVisual,
   EmberHeroCard,
@@ -80,7 +82,7 @@ const QUICK_TITLES = [
   'Upper Body',
   'Full Body',
 ];
-const MUSCLES = ['ALL', 'CHEST', 'BACK', 'LEGS', 'SHOULDERS', 'ARMS', 'CORE'];
+const MUSCLES = ['ALL', 'CHEST', 'BACK', 'LEGS', 'SHOULDERS', 'ARMS', 'CORE', 'CARDIO', 'FULL_BODY'];
 const SET_TYPES = ['WORKING', 'WARMUP', 'DROP', 'FAILURE'] as const;
 const NOTE_TAGS = ['Felt strong', 'Form check', 'Too heavy', 'Great pump'];
 
@@ -101,6 +103,37 @@ function getGreeting(): string {
   return 'Good evening';
 }
 
+function ElapsedClock({ startedAt }: { startedAt: string }) {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    setNowMs(Date.now());
+    let interval: ReturnType<typeof setInterval> | null = setInterval(
+      () => setNowMs(Date.now()),
+      1000,
+    );
+
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        setNowMs(Date.now());
+        if (!interval) {
+          interval = setInterval(() => setNowMs(Date.now()), 1000);
+        }
+      } else if (interval) {
+        clearInterval(interval);
+        interval = null;
+      }
+    });
+
+    return () => {
+      sub.remove();
+      if (interval) clearInterval(interval);
+    };
+  }, [startedAt]);
+
+  return <>{formatElapsed(startedAt, nowMs)}</>;
+}
+
 export default function TrainTab() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -115,7 +148,6 @@ export default function TrainTab() {
   const [reps, setReps] = useState('');
   const [notesDraft, setNotesDraft] = useState('');
   const [restSeconds, setRestSeconds] = useState(0);
-  const [nowMs, setNowMs] = useState(() => Date.now());
   const [prModal, setPrModal] = useState<{
     exerciseName: string;
     weightKg: number;
@@ -175,9 +207,6 @@ export default function TrainTab() {
   useEffect(() => {
     if (!activeSession) return;
     setNotesDraft(activeSession.notes ?? '');
-    setNowMs(Date.now());
-    const interval = setInterval(() => setNowMs(Date.now()), 1000);
-    return () => clearInterval(interval);
   }, [activeSession?.id]);
 
   const startMutation = useMutation({
@@ -383,23 +412,50 @@ export default function TrainTab() {
             </Pressable>
           )}
 
-          {/* Saved Personal Routines */}
+          {/* Saved Personal Routines & Templates */}
           <View style={styles.card}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Your routines</Text>
-              <Pressable
-                style={styles.addRoutinePill}
-                onPress={() => router.push('/routines/new')}
-              >
-                <Ionicons name="add" size={14} color="#FFFFFF" />
-                <Text style={styles.addRoutineText}>New</Text>
-              </Pressable>
+              <View style={{ flexDirection: 'row', gap: 6 }}>
+                <Pressable
+                  style={styles.templatesPill}
+                  onPress={() => router.push('/routines/templates' as any)}
+                >
+                  <Ionicons
+                    name="layers-outline"
+                    size={13}
+                    color={colors.textPrimary}
+                  />
+                  <Text style={styles.templatesPillText}>Templates</Text>
+                </Pressable>
+                <Pressable
+                  style={styles.addRoutinePill}
+                  onPress={() => router.push('/routines/new' as any)}
+                >
+                  <Ionicons name="add" size={14} color="#FFFFFF" />
+                  <Text style={styles.addRoutineText}>New</Text>
+                </Pressable>
+              </View>
             </View>
 
             {routines.length === 0 ? (
-              <Text style={styles.mutedLeft}>
-                Save reusable Push / Pull / Legs templates for one-tap workouts.
-              </Text>
+              <Pressable
+                style={styles.browseTplCard}
+                onPress={() => router.push('/routines/templates' as any)}
+              >
+                <PlateIcon size={36} variant="ember" />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.routineName}>Browse 8 starter templates</Text>
+                  <Text style={styles.routineMeta}>
+                    Pick Push, Pull, Legs & more — customize and save.
+                  </Text>
+                </View>
+                <Ionicons
+                  name="chevron-forward"
+                  size={16}
+                  color={colors.textMuted}
+                />
+              </Pressable>
             ) : (
               routines.map((r) => (
                 <View key={r.id} style={styles.routineRow}>
@@ -412,6 +468,18 @@ export default function TrainTab() {
                       {r.exercises.length} exercises
                     </Text>
                   </View>
+                  <Pressable
+                    style={styles.routineTrash}
+                    onPress={() =>
+                      router.push(`/routines/new?routineId=${r.id}` as any)
+                    }
+                  >
+                    <Ionicons
+                      name="create-outline"
+                      size={16}
+                      color={colors.textSecondary}
+                    />
+                  </Pressable>
                   <Pressable
                     style={styles.routineTrash}
                     onPress={() =>
@@ -583,7 +651,7 @@ export default function TrainTab() {
             <View style={styles.livePill}>
               <View style={styles.liveDot} />
               <Text style={[styles.liveTag, tabularNum]}>
-                IN PROGRESS · {formatElapsed(activeSession.startedAt, nowMs)}
+                IN PROGRESS · <ElapsedClock startedAt={activeSession.startedAt} />
               </Text>
             </View>
             <Text style={styles.title} numberOfLines={1}>
@@ -737,7 +805,9 @@ export default function TrainTab() {
                     >
                       {m === 'ALL'
                         ? 'All'
-                        : m.charAt(0) + m.slice(1).toLowerCase()}
+                        : m === 'FULL_BODY'
+                          ? 'Full Body'
+                          : m.charAt(0) + m.slice(1).toLowerCase()}
                     </Text>
                   </Pressable>
                 );
@@ -759,12 +829,10 @@ export default function TrainTab() {
                     onPress={() => setSelectedExercise(ex)}
                     style={[styles.exRow, isSelected && styles.exRowSelected]}
                   >
-                    <PlateIcon
-                      size={32}
-                      variant={
-                        isSelected ? 'ember' : doneSets > 0 ? 'dark' : 'muted'
-                      }
-                      label={doneSets > 0 ? String(doneSets) : undefined}
+                    <ExerciseThumb
+                      muscleGroup={ex.muscleGroup}
+                      size={38}
+                      highlighted={isSelected}
                     />
                     <View style={{ flex: 1 }}>
                       <Text
@@ -1048,6 +1116,28 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.textPrimary },
   sectionMeta: { fontSize: 12, fontWeight: '600', color: colors.textSecondary },
+  templatesPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.canvas,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radii.pill,
+  },
+  templatesPillText: {
+    color: colors.textPrimary,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  browseTplCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.canvas,
+    borderRadius: radii.md,
+    padding: 12,
+  },
   addRoutinePill: {
     flexDirection: 'row',
     alignItems: 'center',

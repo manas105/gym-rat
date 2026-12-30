@@ -60,9 +60,41 @@ export class MeController {
     return this.meService.getExerciseDetail(req.user.id, exerciseId);
   }
 
+  @Get('routine-templates')
+  getRoutineTemplates() {
+    return this.meService.getRoutineTemplates();
+  }
+
   @Get('routines')
   getRoutines(@Req() req: AuthenticatedRequest) {
     return this.meService.getRoutines(req.user.id);
+  }
+
+  @Get('routines/:routineId')
+  getRoutineById(
+    @Req() req: AuthenticatedRequest,
+    @Param('routineId') routineId: string,
+  ) {
+    return this.meService.getRoutineById(req.user.id, routineId);
+  }
+
+  @Patch('routines/:routineId')
+  updateRoutine(
+    @Req() req: AuthenticatedRequest,
+    @Param('routineId') routineId: string,
+    @Body()
+    body: {
+      name?: string;
+      description?: string;
+      exercises?: {
+        exerciseId: string;
+        targetSets?: number;
+        targetReps?: number;
+        restSeconds?: number;
+      }[];
+    },
+  ) {
+    return this.meService.updateRoutine(req.user.id, routineId, body);
   }
 
   @Post('routines')

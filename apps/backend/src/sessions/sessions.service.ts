@@ -1,19 +1,90 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import {
+  GymRole,
   MachineStatus,
+  MembershipAccountStatus,
   Prisma,
   SessionStatus,
 } from '../generated/prisma/client';
 
 @Injectable()
 export class SessionsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
+
+  async assertMemberAccess(
+    actor: { id: string; isSuperAdmin?: boolean },
+    memberId: string,
+  ) {
+    const member = await this.prisma.memberProfile.findFirst({
+      where: { id: memberId, deletedAt: null },
+      select: {
+        id: true,
+        gymId: true,
+        branchId: true,
+        gymMembership: { select: { userId: true } },
+      },
+    });
+
+    if (!member) {
+      throw new NotFoundException('Member not found');
+    }
+
+    if (actor.isSuperAdmin || member.gymMembership.userId === actor.id) {
+      return;
+    }
+
+    const staffMembership = await this.prisma.gymMembership.findFirst({
+      where: {
+        userId: actor.id,
+        gymId: member.gymId,
+        status: MembershipAccountStatus.ACTIVE,
+      },
+      include: {
+        roles: true,
+        trainerAssignments: {
+          where: { isActive: true, branchId: member.branchId },
+          select: { id: true },
+        },
+      },
+    });
+
+    const isAuthorizedStaff =
+      staffMembership?.roles.some(
+        (r) =>
+          r.role === GymRole.OWNER ||
+          (r.role === GymRole.MANAGER &&
+            (r.branchId === null || r.branchId === member.branchId)),
+      ) ||
+      (staffMembership?.roles.some((r) => r.role === GymRole.TRAINER) &&
+        (staffMembership?.trainerAssignments.length ?? 0) > 0);
+
+    if (!isAuthorizedStaff) {
+      throw new ForbiddenException('Insufficient permissions for this member');
+    }
+  }
+
+  async assertSessionAccess(
+    actor: { id: string; isSuperAdmin?: boolean },
+    sessionId: string,
+  ) {
+    const session = await this.prisma.workoutSession.findUnique({
+      where: { id: sessionId },
+      select: { memberId: true },
+    });
+
+    if (!session) {
+      throw new NotFoundException('Workout session not found');
+    }
+
+    return this.assertMemberAccess(actor, session.memberId);
+  }
 
   // 1. Start a new workout session for a member
   async startSession(memberId: string, workoutDayId?: string) {
@@ -342,9 +413,9 @@ export class SessionsService {
       }),
       data.machineId
         ? this.prisma.machine.findUnique({
-            where: { id: data.machineId },
-            select: { name: true },
-          })
+          where: { id: data.machineId },
+          select: { name: true },
+        })
         : null,
     ]);
 
@@ -429,5 +500,39 @@ export class SessionsService {
         streak: { currentStreak: nextStreak, longestStreak },
       };
     });
+  }
+
+  async scanAndLockMachine(sessionId: string, rawQrValue: string) {
+    const qrToken = rawQrValue.trim().replace(/^gymrat:\/\/machine\//i, '');
+    if (!qrToken) {
+      throw new BadRequestException('Invalid QR code');
+    }
+
+    const session = await this.prisma.workoutSession.findUnique({
+      where: { id: sessionId },
+      select: { id: true, branchId: true, status: true },
+    });
+
+    if (!session || session.status !== SessionStatus.IN_PROGRESS) {
+      throw new BadRequestException('Active workout session not found');
+    }
+
+    const machine = await this.prisma.machine.findUnique({
+      where: { qrToken },
+      select: { id: true, name: true, branchId: true, status: true },
+    });
+
+    if (!machine || machine.branchId !== session.branchId) {
+      throw new NotFoundException('Machine QR not recognized for this branch');
+    }
+
+    if (machine.status !== 'ACTIVE') {
+      throw new BadRequestException(
+        `${machine.name} is currently ${machine.status.toLowerCase()}`,
+      );
+    }
+
+    const usage = await this.startMachineUsage(sessionId, machine.id);
+    return { machine: { id: machine.id, name: machine.name }, usage };
   }
 }

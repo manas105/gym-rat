@@ -1,9 +1,16 @@
-import { Controller, Get, Post, Param, Body, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Param, Body, Req, UseGuards } from '@nestjs/common';
 import { WorkoutsService } from './workouts.service';
 import { GymRole } from '../generated/prisma/client';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { GymRolesGuard } from '../auth/gym-roles.guard';
 import { GymRoles } from '../auth/gym-roles.decorator';
+
+type AuthenticatedRequest = {
+  user: {
+    id: string;
+    isSuperAdmin?: boolean;
+  };
+};
 
 @Controller('api')
 export class WorkoutsController {
@@ -14,11 +21,11 @@ export class WorkoutsController {
   @GymRoles(GymRole.OWNER, GymRole.MANAGER, GymRole.TRAINER)
   async createPlan(
     @Param('branchId') branchId: string,
+    @Req() req: AuthenticatedRequest,
     @Body()
     body: {
       memberId?: string;
       trainerAssignmentId: string;
-      createdById: string;
       name: string;
       description?: string;
       isTemplate?: boolean;
@@ -40,11 +47,18 @@ export class WorkoutsController {
       }[];
     },
   ) {
-    return this.workoutsService.createWorkoutPlan(branchId, body);
+    return this.workoutsService.createWorkoutPlan(branchId, {
+      ...body,
+      createdById: req.user.id,
+    });
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get('members/:memberId/active-plan')
-  async getActivePlan(@Param('memberId') memberId: string) {
-    return this.workoutsService.getMemberActivePlan(memberId);
+  async getActivePlan(
+    @Param('memberId') memberId: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.workoutsService.getMemberActivePlan(memberId, req.user);
   }
 }

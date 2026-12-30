@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -25,6 +26,7 @@ type RazorpayWebhookPayload = {
       entity?: {
         id?: string;
         amount: number;
+        currency?: string;
         method?: string;
         notes?: { memberFeeId?: string };
       };
@@ -61,6 +63,16 @@ export class BillingService {
     branchId: string,
     data: { name: string; price: number; durationDays: number },
   ) {
+    if (!data.name?.trim()) {
+      throw new BadRequestException('Plan name is required');
+    }
+    if (typeof data.price !== 'number' || !Number.isFinite(data.price) || data.price < 0) {
+      throw new BadRequestException('Plan price must be a non-negative number');
+    }
+    if (!Number.isInteger(data.durationDays) || data.durationDays <= 0) {
+      throw new BadRequestException('Duration days must be a positive integer');
+    }
+
     return this.prisma.membershipPlan.create({
       data: {
         branchId,
@@ -108,8 +120,17 @@ export class BillingService {
 
     const subtotal = Number(plan.price);
     const discountAmount = data.discountAmount ?? 0;
+    const taxPercent = data.taxPercent ?? 0;
+
+    if (!Number.isFinite(discountAmount) || discountAmount < 0 || discountAmount > subtotal) {
+      throw new BadRequestException('Discount amount must be between 0 and plan price');
+    }
+    if (!Number.isFinite(taxPercent) || taxPercent < 0 || taxPercent > 100) {
+      throw new BadRequestException('Tax percent must be between 0 and 100');
+    }
+
     const taxableAmount = Math.max(0, subtotal - discountAmount);
-    const taxAmount = Number(((taxableAmount * (data.taxPercent ?? 0)) / 100).toFixed(2));
+    const taxAmount = Number(((taxableAmount * taxPercent) / 100).toFixed(2));
     const amountDue = Number((subtotal - discountAmount + taxAmount).toFixed(2));
 
     const fy = this.getFinancialYear(start);
@@ -184,6 +205,7 @@ export class BillingService {
 
   // 3. Record a Payment (Cash / UPI / Card) and update MemberFee transactionally
   async recordPayment(
+    branchId: string,
     memberFeeId: string,
     recordedById: string,
     data: {
@@ -195,16 +217,27 @@ export class BillingService {
       notes?: string;
     },
   ) {
+    if (typeof data.amount !== 'number' || !Number.isFinite(data.amount) || data.amount <= 0) {
+      throw new BadRequestException('Payment amount must be greater than zero');
+    }
+
     const now = new Date();
 
     const result = await this.prisma.$transaction(async (tx) => {
-      const fee = await tx.memberFee.findUnique({
-        where: { id: memberFeeId },
+      const fee = await tx.memberFee.findFirst({
+        where: { id: memberFeeId, branchId },
       });
 
-      if (!fee) throw new NotFoundException('Invoice (MemberFee) not found');
+      if (!fee) throw new NotFoundException('Invoice (MemberFee) not found in this branch');
       if (fee.status === FeeStatus.CANCELLED) {
         throw new BadRequestException('Cannot pay a cancelled invoice');
+      }
+
+      const remaining = Number((Number(fee.amountDue) - Number(fee.amountPaid)).toFixed(2));
+      if (data.amount > remaining) {
+        throw new BadRequestException(
+          `Payment amount exceeds remaining balance (${remaining})`,
+        );
       }
 
       const payment = await tx.payment.create({
@@ -259,17 +292,35 @@ export class BillingService {
 
   // 4. Issue a Refund and reconcile MemberFee.amountPaid
   async issueRefund(
+    branchId: string,
     paymentId: string,
     processedById: string,
     data: { amount: number; reason: string; providerRefundId?: string },
   ) {
+    if (typeof data.amount !== 'number' || !Number.isFinite(data.amount) || data.amount <= 0) {
+      throw new BadRequestException('Refund amount must be greater than zero');
+    }
+    if (!data.reason?.trim()) {
+      throw new BadRequestException('Refund reason is required');
+    }
+
     const result = await this.prisma.$transaction(async (tx) => {
-      const payment = await tx.payment.findUnique({
-        where: { id: paymentId },
-        include: { memberFee: true },
+      const payment = await tx.payment.findFirst({
+        where: { id: paymentId, memberFee: { branchId } },
+        include: { memberFee: true, refunds: true },
       });
 
-      if (!payment) throw new NotFoundException('Payment not found');
+      if (!payment) throw new NotFoundException('Payment not found in this branch');
+
+      const alreadyRefunded = payment.refunds
+        .filter((r) => r.status === RefundStatus.SUCCEEDED)
+        .reduce((sum, r) => sum + Number(r.amount), 0);
+      const refundable = Number((Number(payment.amount) - alreadyRefunded).toFixed(2));
+      if (data.amount > refundable) {
+        throw new BadRequestException(
+          `Refund amount exceeds refundable balance (${refundable})`,
+        );
+      }
 
       const refund = await tx.refund.create({
         data: {
@@ -359,6 +410,263 @@ export class BillingService {
     return timingSafeEqual(sigBuf, expBuf);
   }
 
+  private getRazorpayCredentials() {
+    const keyId = process.env.RAZORPAY_KEY_ID?.trim();
+    const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
+    if (!keyId || !keySecret) {
+      throw new ServiceUnavailableException(
+        'Razorpay API credentials are not configured on the server',
+      );
+    }
+    return { keyId, keySecret };
+  }
+
+  // 6b. Create a server-side Razorpay Order using the authoritative DB balance
+  async createRazorpayOrder(branchId: string, memberFeeId: string) {
+    const { keyId, keySecret } = this.getRazorpayCredentials();
+
+    const fee = await this.prisma.memberFee.findFirst({
+      where: { id: memberFeeId, branchId },
+      include: {
+        gym: { select: { currency: true, name: true } },
+        member: {
+          include: {
+            gymMembership: {
+              include: { user: { select: { name: true, email: true } } },
+            },
+          },
+        },
+      },
+    });
+
+    if (!fee) {
+      throw new NotFoundException('Invoice (MemberFee) not found in this branch');
+    }
+    if (fee.status === FeeStatus.CANCELLED) {
+      throw new BadRequestException('Cannot pay a cancelled invoice');
+    }
+    if (fee.status === FeeStatus.PAID) {
+      throw new BadRequestException('Invoice is already paid');
+    }
+
+    const remaining = Number(
+      (Number(fee.amountDue) - Number(fee.amountPaid)).toFixed(2),
+    );
+    if (remaining <= 0) {
+      throw new BadRequestException('Invoice has no remaining balance');
+    }
+
+    const amountSubunits = Math.round(remaining * 100);
+    const currency = (fee.gym.currency || 'INR').toUpperCase();
+    const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+
+    const response = await fetch('https://api.razorpay.com/v1/orders', {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${authHeader}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        amount: amountSubunits,
+        currency,
+        receipt: fee.invoiceNumber,
+        notes: {
+          memberFeeId: fee.id,
+          branchId: fee.branchId,
+          gymId: fee.gymId,
+          invoiceNumber: fee.invoiceNumber,
+        },
+      }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => '');
+      throw new BadRequestException(
+        `Failed to create Razorpay order (${response.status})${errorText ? `: ${errorText}` : ''}`,
+      );
+    }
+
+    const order = (await response.json()) as {
+      id: string;
+      amount: number;
+      currency: string;
+      receipt?: string;
+      status: string;
+    };
+
+    return {
+      keyId,
+      orderId: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      invoiceNumber: fee.invoiceNumber,
+      memberFeeId: fee.id,
+      gymName: fee.gym.name,
+      memberName: fee.member.gymMembership.user.name,
+      memberEmail: fee.member.gymMembership.user.email,
+    };
+  }
+
+  // 6c. Verify Razorpay Checkout signature & record payment idempotently
+  async verifyRazorpayCheckoutPayment(
+    branchId: string,
+    memberFeeId: string,
+    actorId: string,
+    data: {
+      razorpayOrderId: string;
+      razorpayPaymentId: string;
+      razorpaySignature: string;
+    },
+  ) {
+    const { keyId, keySecret } = this.getRazorpayCredentials();
+
+    if (
+      !data?.razorpayOrderId ||
+      !data?.razorpayPaymentId ||
+      !data?.razorpaySignature
+    ) {
+      throw new BadRequestException('Missing Razorpay payment verification fields');
+    }
+
+    const expected = createHmac('sha256', keySecret)
+      .update(`${data.razorpayOrderId}|${data.razorpayPaymentId}`)
+      .digest('hex');
+    const sigBuf = Buffer.from(data.razorpaySignature, 'utf8');
+    const expBuf = Buffer.from(expected, 'utf8');
+
+    if (sigBuf.length !== expBuf.length || !timingSafeEqual(sigBuf, expBuf)) {
+      throw new BadRequestException('Invalid Razorpay payment signature');
+    }
+
+    const fee = await this.prisma.memberFee.findFirst({
+      where: { id: memberFeeId, branchId },
+      include: { gym: { select: { currency: true } } },
+    });
+
+    if (!fee) {
+      throw new NotFoundException('Invoice (MemberFee) not found in this branch');
+    }
+
+    // Fetch authoritative payment state from Razorpay server
+    const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+    const response = await fetch(
+      `https://api.razorpay.com/v1/payments/${encodeURIComponent(data.razorpayPaymentId)}`,
+      {
+        headers: { Authorization: `Basic ${authHeader}` },
+      },
+    );
+
+    if (!response.ok) {
+      throw new BadRequestException(
+        `Failed to verify payment with Razorpay (${response.status})`,
+      );
+    }
+
+    const rzpPayment = (await response.json()) as {
+      id: string;
+      order_id?: string;
+      amount: number;
+      currency?: string;
+      method?: string;
+      status: string;
+      notes?: { memberFeeId?: string };
+    };
+
+    if (rzpPayment.order_id && rzpPayment.order_id !== data.razorpayOrderId) {
+      throw new BadRequestException('Razorpay order ID mismatch');
+    }
+    if (rzpPayment.notes?.memberFeeId && rzpPayment.notes.memberFeeId !== fee.id) {
+      throw new BadRequestException('Payment does not belong to this invoice');
+    }
+
+    const expectedCurrency = (fee.gym.currency || 'INR').toUpperCase();
+    if (rzpPayment.currency && rzpPayment.currency.toUpperCase() !== expectedCurrency) {
+      throw new BadRequestException(
+        `Currency mismatch: expected ${expectedCurrency}, got ${rzpPayment.currency}`,
+      );
+    }
+
+    if (rzpPayment.status !== 'captured' && rzpPayment.status !== 'authorized') {
+      throw new BadRequestException(`Payment is in status: ${rzpPayment.status}`);
+    }
+
+    const amountInr = Number((rzpPayment.amount / 100).toFixed(2));
+    const remaining = Number(
+      (Number(fee.amountDue) - Number(fee.amountPaid)).toFixed(2),
+    );
+    if (amountInr > remaining + 0.01) {
+      throw new BadRequestException(
+        `Captured amount (${amountInr}) exceeds remaining balance (${remaining})`,
+      );
+    }
+
+    // Record idempotently (webhook may also arrive and deduplicate on P2002)
+    try {
+      const result = await this.prisma.$transaction(async (tx) => {
+        const now = new Date();
+        const payment = await tx.payment.create({
+          data: {
+            memberFeeId: fee.id,
+            amount: amountInr,
+            gateway: PaymentGateway.RAZORPAY,
+            method: this.mapRazorpayMethod(rzpPayment.method),
+            providerPaymentId: rzpPayment.id,
+            idempotencyKey: `rzp_${rzpPayment.id}`,
+            status: PaymentTransactionStatus.SUCCEEDED,
+            recordedById: actorId,
+            succeededAt: now,
+            paymentDate: now,
+            notes: `Razorpay ${rzpPayment.method ?? 'online'} payment (verified)`,
+          },
+        });
+
+        const nextPaid = Number(
+          (Number(fee.amountPaid) + amountInr).toFixed(2),
+        );
+        const nextStatus =
+          nextPaid >= Number(fee.amountDue)
+            ? FeeStatus.PAID
+            : FeeStatus.PARTIALLY_PAID;
+
+        const updatedFee = await tx.memberFee.update({
+          where: { id: fee.id },
+          data: {
+            amountPaid: nextPaid,
+            status: nextStatus,
+            paidAt: nextStatus === FeeStatus.PAID ? now : null,
+          },
+        });
+
+        return { payment, fee: updatedFee };
+      });
+
+      await this.audit.log({
+        gymId: result.fee.gymId,
+        actorType: AuditActorType.USER,
+        actorId,
+        action: 'RAZORPAY_PAYMENT_VERIFIED',
+        entityType: 'Payment',
+        entityId: result.payment.id,
+        metadata: {
+          providerPaymentId: rzpPayment.id,
+          orderId: data.razorpayOrderId,
+          invoiceNumber: result.fee.invoiceNumber,
+          amount: amountInr,
+        },
+      });
+
+      return { verified: true, payment: result.payment, fee: result.fee };
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        return { verified: true, duplicate: true, providerPaymentId: rzpPayment.id };
+      }
+      throw error;
+    }
+  }
+
   private mapRazorpayMethod(method?: string): PaymentMethod {
     switch (method?.toLowerCase()) {
       case 'upi':
@@ -398,10 +706,29 @@ export class BillingService {
         const result = await this.prisma.$transaction(async (tx) => {
           const fee = await tx.memberFee.findUnique({
             where: { id: memberFeeId },
+            include: { gym: { select: { currency: true } } },
           });
 
           if (!fee || fee.status === FeeStatus.CANCELLED) {
-            return null;
+            return { ignored: true as const, reason: 'Invoice not found or cancelled' };
+          }
+
+          const expectedCurrency = (fee.gym.currency || 'INR').toUpperCase();
+          if (entity.currency && entity.currency.toUpperCase() !== expectedCurrency) {
+            return {
+              ignored: true as const,
+              reason: `Currency mismatch: expected ${expectedCurrency}, got ${entity.currency}`,
+            };
+          }
+
+          const remaining = Number(
+            (Number(fee.amountDue) - Number(fee.amountPaid)).toFixed(2),
+          );
+          if (amountInr <= 0 || amountInr > remaining + 0.01) {
+            return {
+              ignored: true as const,
+              reason: `Captured amount (${amountInr}) does not match remaining balance (${remaining})`,
+            };
           }
 
           const payment = await tx.payment.create({
@@ -436,11 +763,11 @@ export class BillingService {
             },
           });
 
-          return { payment, fee: updatedFee };
+          return { ignored: false as const, payment, fee: updatedFee };
         });
 
-        if (!result) {
-          return { ignored: true, reason: 'Invoice not found or cancelled' };
+        if (result.ignored) {
+          return { ignored: true, reason: result.reason };
         }
 
         await this.audit.log({
